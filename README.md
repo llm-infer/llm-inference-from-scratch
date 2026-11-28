@@ -1,18 +1,17 @@
-# LLM Inference from Scratch · 从零开始学大模型推理
+# 从零开始学大模型推理
 
-从生成第一个 token，到部署多机多卡推理服务。
+循序渐进的大模型推理学习指南：涵盖基础、进阶、模型架构、动手实验与推理引擎源码解读。内容从分词、Transformer 和单卡推理起步，逐步深入 KV Cache、请求调度、量化、分布式并行和 GPU 算子，再结合 vLLM、SGLang 等框架，学习性能评测、优化与生产部署。
 
-一份循序渐进的大模型推理学习指南，收录技术博客、书籍、动手教程与源码解读。内容从分词、Transformer 和单卡推理起步，逐步深入 KV Cache、请求调度、量化、分布式并行和 GPU 算子，再结合 vLLM、SGLang 等框架，学习性能评测、优化与生产部署。
+## 基础
 
-## 基础 · [foundations](./foundations)
+- [什么是大模型推理](./foundations/what-is-llm-inference.md) · 从一次请求出发，了解推理流程、推理服务、常见优化和关键指标。
+- [大模型工作原理](./foundations/how-does-an-llm-work.md) · 从 token 和 Transformer 架构出发，理解注意力、Prefill、Decode 和上下文窗口。
 
-分词、Embedding、矩阵计算、数值精度。
-
-## 模型架构 · [architectures](./architectures)
+## 模型架构
 
 Transformer、Attention、MoE、多模态架构。
 
-## 推理原理与优化 · [inference](./inference)
+## 推理原理与优化
 
 - [执行流程](./inference/execution/)：从分词到 Prefill，再到逐 token 采样与 Decode。
 - [KV Cache](./inference/kv-cache/)：KV 布局、PagedAttention、Prefix Cache、缓存卸载。
@@ -29,13 +28,13 @@ Transformer、Attention、MoE、多模态架构。
 - [分离式推理](./inference/disaggregated-serving/)：Prefill/Decode 分离、KV Cache 传输、节点间路由。
 - [性能分析](./inference/performance/)：TTFT、TPOT、吞吐量、SLO、压测与瓶颈分析。
 
-## 系统基础 · [systems](./systems)
+## 系统基础
 
 - [GPU 与存储层次](./systems/gpu-and-memory/)：GPU 架构、存储层次、显存带宽、Roofline 模型。
 - [算子与编译器](./systems/kernels-and-compilers/)：CUDA、Triton、Mojo、FlashAttention、算子融合。
 - [跨卡通信](./systems/communication/)：NCCL、AllReduce、AllGather、ReduceScatter、AllToAll。
 
-## 推理框架源码 · [frameworks](./frameworks)
+## 推理框架源码
 
 按项目整理源码阅读入口、调用链、版本与关键代码位置。
 
@@ -45,10 +44,10 @@ Transformer、Attention、MoE、多模态架构。
 - [Modular MAX](./frameworks/modular-max/)
 - [精简推理引擎](./frameworks/minimal-engines/)：nano-vLLM、mini-SGLang 等教学实现。
 
-## 评测 · [evaluation](./evaluation)
+## 评测
 
 模型能力、推理质量、安全性与评测方法。
 
-## 生产部署 · [production](./production)
+## 生产部署
 
 服务部署、弹性扩缩容、监控、容错、成本与容量规划。
