@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">「今天天气真」的单步解码</title>
+  <desc id="desc">提示词「今天天气真」切成今、天天、气、真四个 token。Prefill 生成「好」。本步 Decode 输入「好」，每层在 KV Cache 中复用提示词的四组 K 和 V，并写入「好」的 K 和 V。下一个 token 的示例概率为感叹号 55%，逗号 25%，句号 12%，啊 5%，其他 3%。本次采样得到感叹号，下一步处理它时才将它的 K 和 V 写入 KV Cache。</desc>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .heading { font-size: 18px; font-weight: 600; }
+    .label { font-size: 15px; }
+    .note { font-size: 13px; fill: #526674; }
+    .token { font-size: 18px; font-weight: 600; text-anchor: middle; }
+    .panel { fill: white; stroke: #d6e1e7; }
+    .cached { fill: #edf3f8; stroke: #bacbd7; }
+    .current { fill: #def2ed; stroke: #80b9ad; }
+    .next { fill: #fff4e3; stroke: #bb874a; stroke-dasharray: 4 3; }
+    .bars rect { rx: 3; }
+    .percent { text-anchor: end; font-size: 15px; font-variant-numeric: tabular-nums; }
+  </style>
+
+  <rect x="1" y="1" width="798" height="418" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+
+  <g id="sequence">
+    <rect x="20" y="18" width="760" height="136" rx="8" class="panel"/>
+    <rect x="20" y="18" width="760" height="42" rx="8" fill="#203448"/>
+    <text x="36" y="45" class="heading" style="fill:#fff">当前序列</text>
+    <text x="764" y="45" class="label" text-anchor="end" style="fill:#fff">提示词「今天天气真」</text>
+
+    <g aria-label="提示词">
+      <rect x="36" y="75" width="48" height="38" rx="6" class="cached"/>
+      <rect x="92" y="75" width="64" height="38" rx="6" class="cached"/>
+      <rect x="164" y="75" width="48" height="38" rx="6" class="cached"/>
+      <rect x="220" y="75" width="48" height="38" rx="6" class="cached"/>
+      <text x="60" y="101" class="token">今</text>
+      <text x="124" y="101" class="token">天天</text>
+      <text x="188" y="101" class="token">气</text>
+      <text x="244" y="101" class="token">真</text>
+      <text x="152" y="136" class="note" text-anchor="middle">提示词 · 4 个 token</text>
+    </g>
+    <g aria-label="已生成的 token">
+      <rect x="291" y="75" width="84" height="38" rx="6" class="current"/>
+      <text x="333" y="101" class="token">好</text>
+      <text x="333" y="136" class="note" text-anchor="middle">已生成 · 本步输入</text>
+    </g>
+    <g aria-label="下一个 token">
+      <path d="M389 94h40m-5-4 5 4-5 4" fill="none" stroke="#557a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="443" y="75" width="66" height="38" rx="6" class="next"/>
+      <text x="476" y="101" class="token">？</text>
+      <text x="476" y="136" class="note" text-anchor="middle">待采样</text>
+    </g>
+  </g>
+
+  <g id="probabilities">
+    <rect x="20" y="168" width="370" height="232" rx="8" class="panel"/>
+    <text x="36" y="197" class="heading">下一个 token 的概率</text>
+    <text x="374" y="197" class="note" text-anchor="end">示例</text>
+    <rect x="33" y="209" width="344" height="33" rx="6" class="current"/>
+    <g class="label" text-anchor="middle">
+      <text x="66" y="231">！</text>
+      <text x="66" y="261">，</text>
+      <text x="66" y="291">。</text>
+      <text x="66" y="321">啊</text>
+      <text x="66" y="351">其他</text>
+    </g>
+    <g class="bars">
+      <g fill="#e3ebef">
+        <rect x="106" y="222" width="200" height="7"/>
+        <rect x="106" y="252" width="200" height="7"/>
+        <rect x="106" y="282" width="200" height="7"/>
+        <rect x="106" y="312" width="200" height="7"/>
+        <rect x="106" y="342" width="200" height="7"/>
+      </g>
+      <g fill="#468b7e">
+        <rect x="106" y="222" width="110" height="7"/>
+        <rect x="106" y="252" width="50" height="7"/>
+        <rect x="106" y="282" width="24" height="7"/>
+        <rect x="106" y="312" width="10" height="7"/>
+        <rect x="106" y="342" width="6" height="7"/>
+      </g>
+    </g>
+    <g class="percent">
+      <text x="364" y="231">55%</text>
+      <text x="364" y="261">25%</text>
+      <text x="364" y="291">12%</text>
+      <text x="364" y="321">5%</text>
+      <text x="364" y="351">3%</text>
+    </g>
+    <text x="36" y="381" class="label">本次采样结果「！」</text>
+  </g>
+
+  <g id="cache">
+    <rect x="410" y="168" width="370" height="232" rx="8" class="panel"/>
+    <text x="426" y="197" class="heading">KV Cache（单层）</text>
+    <rect x="426" y="218" width="44" height="38" rx="5" class="cached"/>
+    <rect x="478" y="218" width="44" height="38" rx="5" class="cached"/>
+    <rect x="530" y="218" width="44" height="38" rx="5" class="cached"/>
+    <rect x="582" y="218" width="44" height="38" rx="5" class="cached"/>
+    <rect x="634" y="218" width="44" height="38" rx="5" class="current"/>
+    <rect x="686" y="218" width="44" height="38" rx="5" class="next"/>
+    <g class="token">
+      <text x="448" y="244">今</text>
+      <text x="500" y="244">天天</text>
+      <text x="552" y="244">气</text>
+      <text x="604" y="244">真</text>
+      <text x="656" y="244">好</text>
+      <text x="708" y="244">！</text>
+    </g>
+    <path d="M426 262v6h200v-6" fill="none" stroke="#8297a3"/>
+    <text x="526" y="290" class="note" text-anchor="middle">复用 4 组</text>
+    <text x="656" y="290" class="note" text-anchor="middle">新写入</text>
+    <text x="708" y="290" class="note" text-anchor="middle">待写入</text>
+    <text x="426" y="381" class="label">下一步处理「！」时才写入它的 K 和 V</text>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="132" viewBox="0 0 800 132" role="img" aria-labelledby="title desc">
+  <title id="title">Prefill 输入 6 个 token，生成 1 个新 token</title>
+  <desc id="desc">What、·is、·L、LM、·inference 和问号这六个 token 一起进入 Prefill，生成首个新 token。点号表示输入中的空格。</desc>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; text-anchor: middle; }
+    .label { font-size: 18px; font-weight: 600; }
+    .token { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 17px; fill: #155b55; }
+    .stage { font-size: 20px; font-weight: 600; fill: white; }
+  </style>
+  <rect x="1" y="1" width="798" height="130" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+  <text x="213" y="39" class="label">输入 6 个 token</text>
+  <text x="708" y="39" class="label">输出 1 个 token</text>
+
+  <g fill="#def2ed" stroke="#a8cfc5">
+    <rect x="22" y="55" width="57" height="48" rx="6"/>
+    <rect x="86" y="55" width="54" height="48" rx="6"/>
+    <rect x="147" y="55" width="45" height="48" rx="6"/>
+    <rect x="199" y="55" width="45" height="48" rx="6"/>
+    <rect x="251" y="55" width="114" height="48" rx="6"/>
+    <rect x="372" y="55" width="32" height="48" rx="6"/>
+  </g>
+  <text x="50.5" y="85" class="token">What</text>
+  <text x="113" y="85" class="token">·is</text>
+  <text x="169.5" y="85" class="token">·L</text>
+  <text x="221.5" y="85" class="token">LM</text>
+  <text x="308" y="85" class="token">·inference</text>
+  <text x="388" y="85" class="token">?</text>
+
+  <path d="M417 79h30m-6-5 6 5-6 5 M588 79h34m-6-5 6 5-6 5" fill="none" stroke="#557a78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="460" y="55" width="115" height="48" rx="6" fill="#203448"/>
+  <text x="517.5" y="86" class="stage">Prefill</text>
+
+  <rect x="637" y="55" width="142" height="48" rx="6" fill="#def2ed" stroke="#75afa2" stroke-width="1.5"/>
+  <text x="708" y="85" class="label" style="fill:#155b55">首个新 token</text>
+</svg>

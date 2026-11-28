@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="206" viewBox="0 0 800 206" role="img" aria-labelledby="title desc">
+  <title id="title">从 prompt 到 token ID</title>
+  <desc id="desc">cl100k_base 将 What is LLM inference? 切成六个 token。每列的上方是文本片段，下方是对应的 ID。· 表示空格。</desc>
+  <style>
+    text { font-family: -apple-system, "Noto Sans CJK SC", "PingFang SC", sans-serif; fill: #203448; }
+    .mono { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+    .label { font-size: 18px; font-weight: 600; }
+    .token { fill: #155b55; }
+  </style>
+  <rect x="1" y="1" width="798" height="204" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+  <rect x="20" y="18" width="760" height="46" rx="6" fill="#203448"/>
+  <text x="34" y="47" class="label" style="fill:#fff">Prompt</text>
+  <text x="146" y="48" class="mono" font-size="21" style="fill:#fff">What is LLM inference?</text>
+
+  <text x="34" y="115" class="label">Token</text>
+  <text x="34" y="185" class="label">Token ID</text>
+  <g fill="#def2ed" stroke="#a8cfc5">
+    <rect x="146" y="86" width="98" height="42" rx="5"/>
+    <rect x="252" y="86" width="88" height="42" rx="5"/>
+    <rect x="348" y="86" width="88" height="42" rx="5"/>
+    <rect x="444" y="86" width="96" height="42" rx="5"/>
+    <rect x="548" y="86" width="152" height="42" rx="5"/>
+    <rect x="708" y="86" width="72" height="42" rx="5"/>
+  </g>
+  <g font-size="20" text-anchor="middle">
+    <text class="mono token" x="195" y="114">What</text>
+    <text class="mono token" x="296" y="114">·is</text>
+    <text class="mono token" x="392" y="114">·L</text>
+    <text class="mono token" x="492" y="114">LM</text>
+    <text class="mono token" x="624" y="114">·inference</text>
+    <text class="mono token" x="744" y="114">?</text>
+  </g>
+  <defs>
+    <path id="arrow" d="M0 0v18m-4-4 4 4 4-4" fill="none" stroke="#557a78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <use href="#arrow" x="195" y="135"/>
+  <use href="#arrow" x="296" y="135"/>
+  <use href="#arrow" x="392" y="135"/>
+  <use href="#arrow" x="492" y="135"/>
+  <use href="#arrow" x="624" y="135"/>
+  <use href="#arrow" x="744" y="135"/>
+  <g font-size="21" text-anchor="middle">
+    <text class="mono" x="195" y="185">3923</text>
+    <text class="mono" x="296" y="185">374</text>
+    <text class="mono" x="392" y="185">445</text>
+    <text class="mono" x="492" y="185">11237</text>
+    <text class="mono" x="624" y="185">45478</text>
+    <text class="mono" x="744" y="185">30</text>
+  </g>
+</svg>

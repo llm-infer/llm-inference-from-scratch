@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="264" viewBox="0 0 800 264" role="img" aria-labelledby="title desc">
+  <title id="title">整词、子词和字符的分词示例</title>
+  <desc id="desc">图中 hello 对应一个整词 token，unhappy 分成 un 和 happy 两个子词 token，中文你好分成你和好两个单字符 token。</desc>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .heading { font-size: 18px; font-weight: 600; fill: white; }
+    .column { font-size: 15px; fill: #475d6b; }
+    .label { font-size: 18px; font-weight: 600; }
+    .mono { font-family: "DejaVu Sans Mono", Menlo, Consolas, "PingFang SC", "Noto Sans CJK SC", monospace; }
+    .sample { font-size: 19px; }
+    .token { font-size: 19px; fill: #155b55; text-anchor: middle; }
+    .chip { fill: #def2ed; stroke: #a8cfc5; }
+  </style>
+  <defs>
+    <path id="arrow" d="M0 0h45m-6-5 6 5-6 5" fill="none" stroke="#557a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <rect x="1" y="1" width="798" height="262" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+  <rect x="20" y="18" width="760" height="44" rx="6" fill="#203448"/>
+  <text x="36" y="46" class="heading">Token 的三种示例</text>
+
+  <text x="220" y="89" class="column">输入文本</text>
+  <text x="459" y="89" class="column">分词结果</text>
+  <path d="M34 149h732 M34 199h732" stroke="#dce5e9"/>
+
+  <g transform="translate(0 123)">
+    <text x="36" y="6" class="label">整词</text>
+    <text x="220" y="6" class="mono sample">hello</text>
+    <use href="#arrow" x="363"/>
+    <rect x="459" y="-18" width="86" height="36" rx="6" class="chip"/>
+    <text x="502" y="6" class="mono token">hello</text>
+  </g>
+
+  <g transform="translate(0 173)">
+    <text x="36" y="6" class="label">子词</text>
+    <text x="220" y="6" class="mono sample">unhappy</text>
+    <use href="#arrow" x="363"/>
+    <rect x="459" y="-18" width="56" height="36" rx="6" class="chip"/>
+    <rect x="523" y="-18" width="86" height="36" rx="6" class="chip"/>
+    <text x="487" y="6" class="mono token">un</text>
+    <text x="566" y="6" class="mono token">happy</text>
+  </g>
+
+  <g transform="translate(0 223)">
+    <text x="36" y="6" class="label">字符</text>
+    <text x="220" y="6" class="sample">你好</text>
+    <use href="#arrow" x="363"/>
+    <rect x="459" y="-18" width="50" height="36" rx="6" class="chip"/>
+    <rect x="517" y="-18" width="50" height="36" rx="6" class="chip"/>
+    <text x="484" y="6" class="token">你</text>
+    <text x="542" y="6" class="token">好</text>
+  </g>
+</svg>

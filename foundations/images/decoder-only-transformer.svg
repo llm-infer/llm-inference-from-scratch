@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="180" viewBox="0 0 800 180" role="img" aria-labelledby="title desc">
+  <title id="title">仅解码器 Transformer 的模型架构</title>
+  <desc id="desc">Token ID 经 Embedding 变成向量，进入多层 Transformer。模型使用位置信息，每层依次经过自注意力和前馈网络。输出头将隐藏状态投影为词表分数，再根据分数采样得到下一个 token。</desc>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; text-anchor: middle; fill: #203448; }
+    .label { font-size: 16px; font-weight: 600; }
+    .detail { font-size: 13px; }
+    .stage text { fill: white; }
+    .chip { fill: #def2ed; stroke: #a8cfc5; }
+    .arrow { fill: none; stroke: #557a78; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <rect x="1" y="1" width="798" height="178" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+
+  <rect x="20" y="76" width="88" height="42" rx="6" class="chip"/>
+  <text x="64" y="103" class="label">Token ID</text>
+  <path class="arrow" d="M115 97h17m-4-4 4 4-4 4"/>
+
+  <g class="stage">
+    <rect x="139" y="70" width="104" height="54" rx="6" fill="#203448"/>
+    <text x="191" y="93" class="label">Embedding</text>
+    <text x="191" y="111" class="detail">嵌入向量</text>
+  </g>
+  <path class="arrow" d="M250 97h19m-4-4 4 4-4 4"/>
+
+  <rect x="276" y="39" width="209" height="92" rx="7" fill="#edf3f8" stroke="#c5d4df"/>
+  <text x="380.5" y="66" class="label">Transformer 层 × N</text>
+  <rect x="287" y="80" width="79" height="34" rx="5" class="chip"/>
+  <text x="326.5" y="102" class="detail">自注意力</text>
+  <path class="arrow" d="M372 97h15m-4-4 4 4-4 4"/>
+  <rect x="393" y="80" width="81" height="34" rx="5" class="chip"/>
+  <text x="433.5" y="102" class="detail">前馈网络</text>
+  <path class="arrow" d="M326.5 148v-12m-4 4 4-4 4 4"/>
+  <text x="326.5" y="166" class="detail">位置信息</text>
+  <path class="arrow" d="M492 97h17m-4-4 4 4-4 4"/>
+
+  <g class="stage">
+    <rect x="516" y="70" width="97" height="54" rx="6" fill="#203448"/>
+    <text x="564.5" y="93" class="label">输出头</text>
+    <text x="564.5" y="111" class="detail">logits</text>
+  </g>
+  <text x="637" y="81" class="detail">采样</text>
+  <path class="arrow" d="M620 97h33m-4-4 4 4-4 4"/>
+
+  <rect x="660" y="76" width="120" height="42" rx="6" class="chip"/>
+  <text x="720" y="103" class="label">下一个 token</text>
+</svg>

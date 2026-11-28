@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="306" viewBox="0 0 800 306" role="img" aria-labelledby="title desc">
+  <title id="title">Decode 逐步生成 token 并更新 KV Cache</title>
+  <desc id="desc">Prefill 缓存 Prompt 的 6 个 token 的 K 和 V，并生成首个新 token t1。Decode 第一步输入 t1，复用已有缓存，加入 t1 的 K 和 V，输出 t2。若继续生成，第二步输入 t2，加入 t2 的 K 和 V，输出 t3。</desc>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; text-anchor: middle; }
+    .title { font-size: 19px; font-weight: 600; fill: white; }
+    .caption { font-size: 15px; fill: #475d6b; }
+    .label { font-size: 17px; font-weight: 600; }
+    .token { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 18px; font-weight: 600; fill: #155b55; }
+    .stage { font-size: 17px; font-weight: 600; fill: white; }
+    .arrow { fill: none; stroke: #557a78; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .input { fill: #def2ed; stroke: #a8cfc5; }
+    .output { fill: #def2ed; stroke: #75afa2; stroke-width: 1.5; }
+    .cache { fill: #edf3f8; stroke: #c5d4df; }
+    .cache-text { font-size: 15px; }
+  </style>
+  <rect x="1" y="1" width="798" height="304" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+  <rect x="20" y="18" width="760" height="44" rx="6" fill="#203448"/>
+  <text x="34" y="46" class="title" style="text-anchor:start">Decode</text>
+
+  <rect x="20" y="74" width="760" height="42" rx="6" fill="#edf3f8"/>
+  <text x="83" y="101" class="label">Prefill 结束</text>
+  <text x="215" y="101" class="cache-text">首个新 token</text>
+  <text x="281" y="101" class="token">t1</text>
+  <text x="659" y="101" class="cache-text">Prompt × 6</text>
+
+  <text x="200" y="145" class="caption">本步输入</text>
+  <text x="480" y="145" class="caption">本步输出</text>
+  <text x="659" y="145" class="caption">KV Cache</text>
+
+  <text x="83" y="185" class="label">第 1 步</text>
+  <rect x="147" y="157" width="106" height="44" rx="6" class="input"/>
+  <text x="200" y="185" class="token">t1</text>
+  <path class="arrow" d="M264 179h22m-5-4 5 4-5 4"/>
+  <rect x="296" y="157" width="88" height="44" rx="6" fill="#203448"/>
+  <text x="340" y="185" class="stage">Decode</text>
+  <path class="arrow" d="M394 179h22m-5-4 5 4-5 4"/>
+  <rect x="427" y="157" width="106" height="44" rx="6" class="output"/>
+  <text x="480" y="185" class="token">t2</text>
+  <rect x="551" y="157" width="216" height="44" rx="6" class="cache"/>
+  <text x="659" y="185" class="cache-text">Prompt × 6 + t1</text>
+
+  <path class="arrow" d="M480 207v8q0 7-7 7H207q-7 0-7 7v5m-4-5 4 5 4-5"/>
+
+  <text x="83" y="268" class="label">第 2 步</text>
+  <rect x="147" y="240" width="106" height="44" rx="6" class="input"/>
+  <text x="200" y="268" class="token">t2</text>
+  <path class="arrow" d="M264 262h22m-5-4 5 4-5 4"/>
+  <rect x="296" y="240" width="88" height="44" rx="6" fill="#203448"/>
+  <text x="340" y="268" class="stage">Decode</text>
+  <path class="arrow" d="M394 262h22m-5-4 5 4-5 4"/>
+  <rect x="427" y="240" width="106" height="44" rx="6" class="output"/>
+  <text x="480" y="268" class="token">t3</text>
+  <rect x="551" y="240" width="216" height="44" rx="6" class="cache"/>
+  <text x="659" y="268" class="cache-text">Prompt × 6 + t1 + t2</text>
+</svg>
