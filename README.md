@@ -6,6 +6,8 @@
 
 - [大模型推理简介](./foundations/introduce-llm-inference.md) · 从一次请求出发，了解推理流程、服务硬件、常见优化和关键指标。
 - [大模型工作原理](./foundations/how-does-an-llm-work.md) · 从 token 和 Transformer 架构出发，理解注意力、Prefill、Decode 和上下文窗口。
+- [大模型推理关键指标](./foundations/key-metrics-for-llm-inference.md) · 用首 token 延迟、逐 token 延迟和有效吞吐量衡量推理服务。
+- [大模型部署方案设计](./foundations/planning-your-deployment.md) · 选择模型和 GPU，估算显存，并按业务负载比较 SGLang 与 vLLM。
 
 ## 模型架构
 

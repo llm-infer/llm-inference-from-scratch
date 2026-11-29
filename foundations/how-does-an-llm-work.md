@@ -104,20 +104,6 @@ KV cache
 
 衡量 decode 的一个关键指标是 ITL（Inter-Token Latency），即相邻两个 token 之间的耗时。
 
-## TTFT vs ITL vs E2EL
-
-![同一次流式请求的三个延迟指标。TTFT 从请求发出到首个 token 到达，ITL 对应相邻 token 的到达间隔，E2EL 覆盖从请求发出到响应结束的全部时间。](./images/llm-latency-metrics.svg)
-
-以下从客户端视角计时。图中的 T1–T6 是依次收到的 6 个输出 token。
-
-| 指标 | 起点 → 终点 | 图中示例 |
-| --- | --- | --- |
-| **TTFT（Time to First Token）** | 发出请求 → 收到首个 token | 207 ms |
-| **ITL（Inter-Token Latency）** | 收到一个 token → 收到下一个 token | T1 到 T2 相隔 24 ms |
-| **E2EL（End-to-End Latency）** | 发出请求 → 完整响应结束 | 327 ms |
-
-图中首个 token 在 207 ms 到达，后面 5 段 ITL 均为 24 ms，响应在第 6 个 token 到达时结束，因此 `E2EL = 207 + 5 × 24 = 327 ms`。实际请求的各段 ITL 可以不同，响应也可能在最后一个 token 到达后才结束。
-
 ## 推理引擎同时做Prefill和Decode
 prefill 和 decode 无法完全并行执行，会相互干扰。GPU在同一时刻只能执行其中一个阶段，当GPU执行prefill时，decode就得等待，导致ITL上升，反过来，decode 占用 GPU 时，prefill 也得等待。
 
