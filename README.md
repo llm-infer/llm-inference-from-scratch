@@ -4,7 +4,7 @@
 
 ## 基础
 
-- [什么是大模型推理](./foundations/what-is-llm-inference.md) · 从一次请求出发，了解推理流程、推理服务、常见优化和关键指标。
+- [大模型推理简介](./foundations/introduce-llm-inference.md) · 从一次请求出发，了解推理流程、服务硬件、常见优化和关键指标。
 - [大模型工作原理](./foundations/how-does-an-llm-work.md) · 从 token 和 Transformer 架构出发，理解注意力、Prefill、Decode 和上下文窗口。
 
 ## 模型架构
