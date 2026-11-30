@@ -25,7 +25,7 @@ Transformer、Attention、MoE、多模态架构。
   - [上下文并行（CP）](./inference/parallelism/context-parallelism.md)：Prefill CP、Decode CP、长上下文推理。
   - [专家并行（EP）](./inference/parallelism/expert-parallelism.md)：MoE 的 token 分发与结果合并（dispatch/combine）、专家负载均衡。
   - [混合并行](./inference/parallelism/hybrid-parallelism.md)：TP × PP、DP Attention + EP 等组合。
-- [量化](./inference/quantization/)：权重、激活与 KV Cache 量化，量化格式与权重加载。
+- [大模型量化介绍](./inference/quantization/introduce-llm-quantization.md) · 权重、激活值与 KV Cache 量化，以及 AWQ、SmoothQuant 和 GPTQ 的区别。
 - [解码策略](./inference/decoding/)：采样、约束解码、投机解码、EAGLE、DFLASH。
 - [分离式推理](./inference/disaggregated-serving/)：Prefill/Decode 分离、KV Cache 传输、节点间路由。
 - [性能分析](./inference/performance/)：TTFT、TPOT、吞吐量、SLO、压测与瓶颈分析。

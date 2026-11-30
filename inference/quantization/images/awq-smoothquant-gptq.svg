@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="534" viewBox="0 0 940 534" role="img" aria-labelledby="title desc">
+  <title id="title">AWQ、SmoothQuant 和 GPTQ 如何减少量化误差</title>
+  <desc id="desc">三个独立算例。AWQ 放大重要通道的权重并反向缩小激活，在相同权重刻度下，通道输出误差从 0.40 减为 0.10。SmoothQuant 将激活中的 100 缩为 10，把对应权重从 0.2 放大到 2，缩放前后点积都是 21，再对激活和权重做 INT8 量化。GPTQ 在两个输入均为 1 的例子中，先将第一个权重从 0.62 取整为 0.50，再把少掉的 0.12 补到第二个权重上，然后取整。层输出从独立取整时的 0.75 变为 1.00，更接近原值 0.95。</desc>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .title { font-size: 22px; font-weight: 650; fill: #fff; }
+    .title-note { font-size: 14px; fill: #deebee; text-anchor: end; }
+    .panel { fill: white; stroke: #cad5db; }
+    .method { font-size: 22px; font-weight: 700; }
+    .purpose { font-size: 16px; font-weight: 600; }
+    .note { font-size: 14px; fill: #465c6c; }
+    .heading { font-size: 14px; text-anchor: middle; fill: #465c6c; }
+    .label { font-size: 15px; }
+    .num { font: 600 16px Menlo, Consolas, monospace; text-anchor: middle; }
+    .result { fill: #19594f; }
+    .divider { stroke: #d6e1e7; }
+    .soft { fill: #edf3f8; }
+    .selected { fill: #def2ed; }
+    .warm { fill: #fcf0e0; }
+    .arrow { fill: none; stroke: #557383; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <rect x="1" y="1" width="938" height="532" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+  <rect x="14" y="14" width="912" height="44" rx="7" fill="#203448"/>
+  <text x="31" y="43" class="title">三种量化方法怎样减少误差？</text>
+  <text x="907" y="42" class="title-note">W = 权重　 A = 激活值</text>
+
+  <g id="awq">
+    <rect x="14" y="69" width="912" height="143" rx="8" class="panel"/>
+    <text x="31" y="102" class="method">AWQ</text>
+    <text x="31" y="132" class="purpose">保护重要通道的权重</text>
+    <text x="31" y="157" class="note">常见配置 · W4A16</text>
+    <path d="M211 85v111" class="divider"/>
+    <text x="229" y="95" class="note">同一通道：原始输出 8 × 0.30 = 2.40，示例权重刻度间距为 0.25</text>
+    <g class="heading">
+      <text x="392" y="122">激活 A</text>
+      <text x="550" y="122">权重 W → 最近刻度</text>
+      <text x="720" y="122">通道输出</text>
+      <text x="848" y="122">绝对误差</text>
+    </g>
+    <rect x="225" y="131" width="685" height="29" rx="5" class="soft"/>
+    <rect x="225" y="168" width="685" height="29" rx="5" class="selected"/>
+    <text x="236" y="151" class="label">直接取整</text>
+    <text x="236" y="188" class="label">权重放大 4 倍</text>
+    <g class="num">
+      <text x="392" y="152">8</text><text x="550" y="152">0.30 → 0.25</text>
+      <text x="720" y="152">2.00</text><text x="848" y="152">0.40</text>
+      <text x="392" y="189">8 ÷ 4</text><text x="550" y="189">1.20 → 1.25</text>
+      <text x="720" y="189">2.50</text><text x="848" y="189" class="result">0.10</text>
+    </g>
+  </g>
+
+  <g id="smoothquant">
+    <rect x="14" y="222" width="912" height="136" rx="8" class="panel"/>
+    <text x="31" y="255" class="method">SmoothQuant</text>
+    <text x="31" y="285" class="purpose">把激活尖峰分给权重</text>
+    <text x="31" y="310" class="note">常见配置 · W8A8</text>
+    <path d="M211 238v104" class="divider"/>
+    <g class="heading">
+      <text x="382" y="247">缩放前</text>
+      <text x="518" y="247">只调第 2 通道</text>
+      <text x="651" y="247">缩放后</text>
+      <text x="836" y="247">接下来量化</text>
+    </g>
+    <text x="230" y="282" class="label">激活 A</text>
+    <text x="230" y="314" class="label">权重 W</text>
+    <rect x="317" y="261" width="130" height="28" rx="5" class="warm"/>
+    <rect x="317" y="293" width="130" height="28" rx="5" class="soft"/>
+    <rect x="586" y="261" width="130" height="28" rx="5" class="selected"/>
+    <rect x="586" y="293" width="130" height="28" rx="5" class="selected"/>
+    <g class="num">
+      <text x="382" y="281">[1, 100]</text><text x="382" y="313">[1, 0.2]</text>
+      <text x="518" y="281">÷10</text><text x="518" y="313">×10</text>
+      <text x="651" y="281">[1, 10]</text><text x="651" y="313">[1, 2]</text>
+      <text x="836" y="281">INT8</text><text x="836" y="313">INT8</text>
+    </g>
+    <path class="arrow" d="M546 275h24m-5-4 5 4-5 4 M546 307h24m-5-4 5 4-5 4 M731 275h50m-5-4 5 4-5 4 M731 307h50m-5-4 5 4-5 4"/>
+    <text x="230" y="342" class="note">量化前的点积保持相等：1 × 1 + 100 × 0.2 = 1 × 1 + 10 × 2 = 21</text>
+  </g>
+
+  <g id="gptq">
+    <rect x="14" y="368" width="912" height="152" rx="8" class="panel"/>
+    <text x="31" y="401" class="method">GPTQ</text>
+    <text x="31" y="431" class="purpose">让后续权重补偿误差</text>
+    <text x="31" y="456" class="note">常见配置 · W4A16</text>
+    <path d="M211 384v120" class="divider"/>
+    <text x="229" y="392" class="note">两个输入都为 1，原始输出为 0.62 + 0.33 = 0.95；示例权重刻度间距为 0.25</text>
+    <g class="heading">
+      <text x="307" y="420">先取整第 1 个权重</text>
+      <text x="550" y="420">把少掉的 0.12 补给第 2 个权重</text>
+      <text x="813" y="420">再取整第 2 个权重</text>
+    </g>
+    <rect x="229" y="430" width="156" height="32" rx="5" class="soft"/>
+    <rect x="442" y="430" width="216" height="32" rx="5" class="warm"/>
+    <rect x="716" y="430" width="194" height="32" rx="5" class="selected"/>
+    <g class="num">
+      <text x="307" y="452">0.62 → 0.50</text>
+      <text x="550" y="452">0.33 + 0.12 = 0.45</text>
+      <text x="813" y="452">0.45 → 0.50</text>
+    </g>
+    <path class="arrow" d="M396 446h34m-5-4 5 4-5 4 M669 446h35m-5-4 5 4-5 4"/>
+    <text x="229" y="493" class="label">各自取整　0.50 + 0.25 = 0.75</text>
+    <text x="545" y="493" class="label result">逐步补偿　0.50 + 0.50 = 1.00</text>
+  </g>
+</svg>
