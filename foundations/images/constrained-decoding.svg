@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="390" viewBox="0 0 820 390" role="img" aria-labelledby="title desc">
+  <title id="title">约束解码：先按格式筛选，再采样下一个 token</title>
+  <desc id="desc">示例要求输出仅含一个布尔字段 ok 的 JSON 对象。前缀为左花括号、带引号的 ok 和冒号时，假设候选 token 只有 null、true、false 和右花括号，概率分别为 50%、30%、10% 和 10%。null 类型不符，右花括号会让字段缺少值，两者的分数都被屏蔽。剩余概率归一化后，true 占 75%，false 占 25%。本次示例采到 false，下一步按新前缀检查规则，生成右花括号完成对象。</desc>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .title { font-size: 21px; font-weight: 650; fill: white; }
+    .head { font-size: 14px; font-weight: 600; fill: #445e6d; }
+    .label { font-size: 15px; }
+    .num { font-size: 15px; font-variant-numeric: tabular-nums; }
+    .code { font-family: Menlo, Consolas, monospace; font-size: 17px; font-weight: 600; }
+    .ok { fill: #216555; }
+    .off { fill: #875033; }
+    .track { fill: #e5ecef; }
+    .raw { fill: #7795ad; }
+    .kept { fill: #438a79; }
+    .arrow { fill: none; stroke: #57737e; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+  <rect x="1" y="1" width="818" height="388" rx="12" fill="#fbfcfd" stroke="#cad5db"/>
+  <rect x="14" y="14" width="792" height="43" rx="7" fill="#203448"/>
+  <text x="30" y="42" class="title">约束解码：先按格式筛选，再采样下一个 token</text>
+
+  <rect x="14" y="68" width="792" height="42" rx="6" fill="#edf3f8" stroke="#c5d4df"/>
+  <text x="30" y="94" class="label">格式规则：JSON 对象只含布尔字段 ok</text>
+  <text x="505" y="94" class="label">已生成的前缀</text>
+  <text x="638" y="95" class="code">{"ok":</text>
+
+  <g id="candidates">
+    <rect x="14" y="122" width="792" height="180" rx="7" fill="white" stroke="#cad5db"/>
+    <g class="head">
+      <text x="30" y="147">候选 token</text>
+      <text x="156" y="147">模型概率（示例）</text>
+      <text x="355" y="147">按当前前缀检查格式</text>
+      <text x="589" y="147">归一化后的采样概率</text>
+    </g>
+    <path d="M28 157h764" stroke="#d3dfe5"/>
+    <g class="code">
+      <text x="32" y="181">null</text>
+      <text x="32" y="214">true</text>
+      <text x="32" y="247">false</text>
+      <text x="32" y="280">}</text>
+    </g>
+    <g class="track">
+      <rect x="156" y="170" width="110" height="10" rx="3"/>
+      <rect x="156" y="203" width="110" height="10" rx="3"/>
+      <rect x="156" y="236" width="110" height="10" rx="3"/>
+      <rect x="156" y="269" width="110" height="10" rx="3"/>
+      <rect x="589" y="170" width="110" height="10" rx="3"/>
+      <rect x="589" y="203" width="110" height="10" rx="3"/>
+      <rect x="589" y="236" width="110" height="10" rx="3"/>
+      <rect x="589" y="269" width="110" height="10" rx="3"/>
+    </g>
+    <g class="raw">
+      <rect x="156" y="170" width="55" height="10" rx="3"/>
+      <rect x="156" y="203" width="33" height="10" rx="3"/>
+      <rect x="156" y="236" width="11" height="10" rx="3"/>
+      <rect x="156" y="269" width="11" height="10" rx="3"/>
+    </g>
+    <g class="num">
+      <text x="278" y="181">50%</text>
+      <text x="278" y="214">30%</text>
+      <text x="278" y="247">10%</text>
+      <text x="278" y="280">10%</text>
+    </g>
+    <g class="label">
+      <text x="355" y="181" class="off">屏蔽 · 类型不符</text>
+      <text x="355" y="214" class="ok">保留 · 布尔值</text>
+      <text x="355" y="247" class="ok">保留 · 布尔值</text>
+      <text x="355" y="280" class="off">屏蔽 · 字段还缺少值</text>
+    </g>
+    <g class="kept">
+      <rect x="589" y="203" width="82.5" height="10" rx="3"/>
+      <rect x="589" y="236" width="27.5" height="10" rx="3"/>
+    </g>
+    <g class="num">
+      <text x="713" y="181">0%</text>
+      <text x="713" y="214" class="ok">75%</text>
+      <text x="713" y="247" class="ok">25%</text>
+      <text x="713" y="280">0%</text>
+    </g>
+  </g>
+
+  <g id="sample-and-advance">
+    <text x="29" y="328" class="head">本步采样</text>
+    <rect x="28" y="337" width="97" height="34" rx="6" fill="#def2ed" stroke="#92bdb3"/>
+    <text x="76" y="360" class="code ok" text-anchor="middle">false</text>
+    <path d="M137 354h38m-5-4 5 4-5 4" class="arrow"/>
+    <text x="190" y="328" class="head">追加到前缀</text>
+    <rect x="189" y="337" width="173" height="34" rx="6" fill="#edf3f8" stroke="#c5d4df"/>
+    <text x="275" y="360" class="code" text-anchor="middle">{"ok":false</text>
+    <path d="M374 354h161m-5-4 5 4-5 4" class="arrow"/>
+    <text x="454" y="342" class="label" text-anchor="middle">下一步生成 }</text>
+    <text x="553" y="328" class="head">完整输出</text>
+    <rect x="551" y="337" width="232" height="34" rx="6" fill="#def2ed" stroke="#92bdb3"/>
+    <text x="667" y="360" class="code ok" text-anchor="middle">{"ok":false}</text>
+  </g>
+</svg>
