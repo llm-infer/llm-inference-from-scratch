@@ -24,9 +24,14 @@ prefill对当前调度到的prompt（可以是单个完整请求、chunked或多
 - FFN：2 个升维投影和 1 个降维投影，共 $3 \times 2 \times N \times d \times \frac{8}{3}d = 16Nd^2$ FLOPs
 - Attention：计算 $QK^{\top}$，再用注意力权重乘 $V$，共 $2 \times 2N^2d = 4N^2d$ FLOPs
 
-单层总共 $24Nd^2 + 4N^2d$ FLOPs，代入 $N = 3000$ 和 $d = 4096$
-- 线性投影和 FFN：$24 \times 3000 \times 4096^2 \approx 1.21 \times 10^{12}$ FLOPs/层
-- Attention：$4 \times 3000^2 \times 4096 \approx 1.47 \times 10^{11}$ FLOPs/层
+单层总共 $24Nd^2 + 4N^2d$ FLOPs。代入 $N = 3000$ 和 $d = 4096$，单位为 FLOPs/层。
+
+$$
+\begin{aligned}
+\text{Linear + FFN}:\quad &24 \times 3000 \times 4096^2 \approx 1.21 \times 10^{12} \\
+\text{Attention}:\quad &4 \times 3000^2 \times 4096 \approx 1.47 \times 10^{11}
+\end{aligned}
+$$
 
 prefill计算量与N有关。在中等长度（几千 token）时，计算量基本随近似线性增长；当 Prompt 变得很长时，Attention 的二次项会让计算量加速上涨。此时计算量由attention主导。
 
@@ -59,11 +64,16 @@ prefill阶段总显存流量约16GB，总算力43.4TFLOPs。用H100 SXM判断
 | QKV、输出投影、FFN | $24Nd^2$ | $24d^2$ | 只对新 token 做投影和 FFN |
 | Attention | $4N^2d$ | $4Sd$ | 只有 1 个新 Query，但它要和 $S$ 个位置做注意力 |
 
-假如prompt长度3000，生成第一个输出，每一层所需计算量
-- 线性投影和 FFN：$24 \times 4096^2 \approx 4.0 \times 10^8$ FLOPs
-- Attention：$4 \times 3000 \times 4096 \approx 4.9 \times 10^7$ FLOPs
+以某一步 Decode 为例，当前 Query 处理 $S = 3000$ 个 KV 位置。每层计算量如下，单位为 FLOPs/层。
 
-32层总计算量约14.4GFLOPs。
+$$
+\begin{aligned}
+\text{Linear + FFN}:\quad &24 \times 4096^2 \approx 4.03 \times 10^8 \\
+\text{Attention}:\quad &4 \times 3000 \times 4096 \approx 4.92 \times 10^7
+\end{aligned}
+$$
+
+32 层总计算量约 14.46 GFLOPs。
 
 ### 数据搬运量预估
 生成1个token所需
@@ -76,7 +86,7 @@ prefill阶段总显存流量约16GB，总算力43.4TFLOPs。用H100 SXM判断
 
 | 工作 | 每步总量 | H100 峰值 | 理论耗时下限 |
 |---|---:|---:|---:|
-| 做计算 | 14.4 GFLOPs | 989 TFLOP/s | **0.0146 ms** |
+| 做计算 | 14.46 GFLOPs | 989 TFLOP/s | **0.0146 ms** |
 | 搬显存数据 | 15.6 GB | 3.35 TB/s | **4.66 ms** |
 
 每生成1个token，数据搬运时间更长，GPU计算单元无法得到充分利用。所以decode阶段，显存容量（不断增长的kv）、带宽（生成1个token需要读一次权重、kv）很容易成为瓶颈。
