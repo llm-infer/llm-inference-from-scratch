@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="691" viewBox="0 0 960 691" role="img" aria-labelledby="title desc">
+  <title id="title">Decode 如何逐步更新 KV Cache</title>
+  <desc id="desc">第 t 步把上一步采样得到的 token 转成向量。每层只为当前位置计算 Q、K、V，将当前 K、V 追加到各自的历史缓存，再让 Q 对全部可见位置计算注意力。各层更新后的缓存留给下一步。模型用最后一层的输出预测并采样下一个 token。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#526a80"/>
+    </marker>
+    <g id="vector">
+      <rect width="56" height="18" rx="2"/>
+      <path d="M14 0v18m14-18v18m14-18v18" fill="none"/>
+    </g>
+    <g id="history">
+      <rect width="56" height="22" rx="2"/>
+      <path d="M14 0v22m14-22v22m14-22v22" fill="none"/>
+    </g>
+    <rect id="current" width="17" height="22" rx="2"/>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .title { font-size: 30px; font-weight: 700; }
+    .heading { font-size: 20px; font-weight: 700; }
+    .label { font-size: 17px; }
+    .detail { font-size: 16px; fill: #465e72; }
+    .mono { font-family: Menlo, Consolas, monospace; font-size: 16px; }
+    .center { text-anchor: middle; }
+    .card { fill: #fff; stroke: #cad6df; }
+    .flow { fill: none; stroke: #526a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    .hidden { fill: #dbeafb; stroke: #6890bd; }
+    .query { fill: #d8f0e7; stroke: #539684; }
+    .key { fill: #ffead2; stroke: #bc7a34; }
+    .value { fill: #ece3fa; stroke: #9273b9; }
+    .new-key { fill: #ffca8f; stroke: #a66021; stroke-width: 1.5; }
+    .new-value { fill: #d8c2f1; stroke: #78549f; stroke-width: 1.5; }
+  </style>
+
+  <rect x="1" y="1" width="958" height="689" rx="18" fill="#f7fafc" stroke="#cad6df"/>
+  <text x="28" y="46" class="title">Decode 如何逐步更新 KV Cache</text>
+  <text x="28" y="76" class="label">每次前向处理一个 token，并为各层的 KV Cache 追加一个位置。</text>
+
+  <rect x="28" y="100" width="432" height="124" rx="12" class="card"/>
+  <text x="48" y="133" class="heading">1. 取上一步采样的 token</text>
+  <rect x="48" y="161" width="72" height="35" rx="5" class="query"/>
+  <text x="84" y="184" class="mono center">6823</text>
+  <text x="136" y="184" class="label">作为当前步的输入（示意 ID）</text>
+  <path d="M467 163h24" class="flow"/>
+
+  <rect x="500" y="100" width="432" height="124" rx="12" class="card"/>
+  <text x="520" y="133" class="heading">2. Embedding</text>
+  <use href="#vector" x="520" y="169" class="hidden"/>
+  <text x="592" y="184" class="label">将当前 token ID 转为一个向量</text>
+  <path d="M716 230v16H315v15" class="flow"/>
+
+  <rect x="28" y="268" width="574" height="271" rx="12" class="card"/>
+  <text x="48" y="303" class="heading">3. Transformer 层 × L</text>
+  <text x="48" y="331" class="label">每层只为当前位置计算 Q、K、V。</text>
+  <text x="84" y="365" class="detail center">隐藏状态</text>
+  <text x="169" y="365" class="mono center">Q</text>
+  <text x="237" y="365" class="mono center">K</text>
+  <text x="305" y="365" class="mono center">V</text>
+  <use href="#vector" x="56" y="378" class="hidden"/>
+  <path d="M116 387h19" class="flow"/>
+  <use href="#vector" x="141" y="378" class="query"/>
+  <use href="#vector" x="209" y="378" class="key"/>
+  <use href="#vector" x="277" y="378" class="value"/>
+
+  <path d="M48 415h534" stroke="#dce5ed"/>
+  <text x="48" y="443" class="label">历史 K</text>
+  <use href="#history" x="109" y="426" class="key"/>
+  <use href="#current" x="169" y="426" class="new-key"/>
+  <text x="195" y="443" class="detail">全部 K</text>
+  <text x="48" y="481" class="label">历史 V</text>
+  <use href="#history" x="109" y="464" class="value"/>
+  <use href="#current" x="169" y="464" class="new-value"/>
+  <text x="195" y="481" class="detail">全部 V</text>
+  <path d="M259 437h51" class="flow"/>
+  <path d="M259 475h51" class="flow"/>
+  <text x="321" y="443" class="label">当前 Q 与全部 K 计算注意力权重</text>
+  <text x="321" y="481" class="label">按权重对全部 V 求和</text>
+  <text x="321" y="514" class="detail">得到当前位置的注意力输出</text>
+
+  <path d="M610 450h34" class="flow"/>
+  <rect x="652" y="268" width="280" height="271" rx="12" class="card"/>
+  <text x="672" y="303" class="heading">4. 更新各层 KV Cache</text>
+  <text x="672" y="331" class="label">每层追加本步的 K 和 V</text>
+  <g class="mono center">
+    <text x="778" y="365">K</text>
+    <text x="868" y="365">V</text>
+  </g>
+  <g class="detail">
+    <text x="672" y="395">第 1 层</text>
+    <text x="672" y="431">第 2 层</text>
+    <text x="672" y="490">第 L 层</text>
+  </g>
+  <g class="key">
+    <use href="#history" x="740" y="378"/>
+    <use href="#history" x="740" y="414"/>
+    <use href="#history" x="740" y="473"/>
+  </g>
+  <g class="new-key">
+    <use href="#current" x="800" y="378"/>
+    <use href="#current" x="800" y="414"/>
+    <use href="#current" x="800" y="473"/>
+  </g>
+  <g class="value">
+    <use href="#history" x="830" y="378"/>
+    <use href="#history" x="830" y="414"/>
+    <use href="#history" x="830" y="473"/>
+  </g>
+  <g class="new-value">
+    <use href="#current" x="890" y="378"/>
+    <use href="#current" x="890" y="414"/>
+    <use href="#current" x="890" y="473"/>
+  </g>
+  <text x="823" y="459" class="detail center">⋮</text>
+  <text x="672" y="519" class="detail">缓存长度：N + t，供下一步使用</text>
+
+  <path d="M315 545v15" class="flow"/>
+  <rect x="28" y="567" width="904" height="67" rx="12" class="card"/>
+  <text x="48" y="595" class="label">最后一层输出 → LM Head → 采样</text>
+  <text x="48" y="618" class="detail">采样结果进入下一步，直到满足停止条件。</text>
+  <g class="query">
+    <rect x="490" y="584" width="66" height="32" rx="5"/>
+    <rect x="602" y="584" width="66" height="32" rx="5"/>
+    <rect x="714" y="584" width="66" height="32" rx="5"/>
+    <rect x="850" y="584" width="58" height="32" rx="5"/>
+  </g>
+  <g class="mono center">
+    <text x="523" y="605">6823</text>
+    <text x="635" y="605">3186</text>
+    <text x="747" y="605">2001</text>
+    <text x="815" y="605">…</text>
+    <text x="879" y="605">EOS</text>
+  </g>
+  <path d="M563 600h31" class="flow"/>
+  <path d="M675 600h31" class="flow"/>
+
+  <use href="#current" x="28" y="650" class="new-key"/>
+  <use href="#current" x="51" y="650" class="new-value"/>
+  <text x="78" y="667" class="detail">本步追加的 K 和 V</text>
+  <text x="291" y="667" class="detail">缓存条按 token 位置排列。N 是输入长度，t 从第 1 个 Decode 步计数。</text>
+</svg>

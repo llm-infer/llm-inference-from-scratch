@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="574" viewBox="0 0 960 574" role="img" aria-labelledby="title desc">
+  <title id="title">请求结束后，前缀 KV 如何复用</title>
+  <desc id="desc">请求 A 命中已有的 block 0 和 1，并写入可复用的 block 2。请求 A 结束时释放请求侧引用，前缀索引保留这条路径及对应 GPU KV blocks。请求 B 匹配到同一前缀，复用 block 0 到 2，只为未命中的后缀计算新的 KV。可淘汰的缓存由引擎按策略回收。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#526a80"/>
+    </marker>
+    <g id="index-node">
+      <rect width="76" height="38" rx="5"/>
+      <path d="M38 0v38" fill="none"/>
+    </g>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; stroke: none; }
+    .title { font-size: 28px; font-weight: 700; }
+    .heading { font-size: 20px; font-weight: 700; }
+    .label { font-size: 16px; }
+    .mono { font-family: Menlo, Consolas, monospace; font-size: 16px; }
+    .center { text-anchor: middle; }
+    .card { fill: #fff; stroke: #cad6df; }
+    .node { fill: #f7fafc; stroke: #aebfcd; }
+    .old { fill: #dbeafb; stroke: #6890bd; }
+    .new { fill: #d8f0e7; stroke: #539684; }
+    .suffix { fill: #f2f5f8; stroke: #9cb0c3; stroke-dasharray: 4 3; }
+    .flow { fill: none; stroke: #526a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    .drop { fill: none; stroke: #9d6571; stroke-width: 2; stroke-linecap: round; }
+  </style>
+
+  <rect x="1" y="1" width="958" height="572" rx="18" fill="#f7fafc" stroke="#cad6df"/>
+  <text x="28" y="46" class="title">请求结束后，前缀 KV 如何复用</text>
+
+  <rect x="28" y="70" width="439" height="136" rx="12" class="card"/>
+  <text x="48" y="102" class="heading">1. 请求 A 命中前缀，再写入新 KV</text>
+  <rect x="48" y="119" width="76" height="36" rx="5" class="old"/>
+  <rect x="130" y="119" width="76" height="36" rx="5" class="old"/>
+  <rect x="212" y="119" width="76" height="36" rx="5" class="new"/>
+  <g class="mono center">
+    <text x="86" y="142">B0</text>
+    <text x="168" y="142">B1</text>
+    <text x="250" y="142">B2</text>
+  </g>
+  <path d="M48 165v5h158v-5" fill="none" stroke="#9cb0c3"/>
+  <text x="127" y="191" class="label center">命中已有 block</text>
+  <text x="250" y="191" class="label center">A 写入</text>
+
+  <path d="M247 212v17" class="flow"/>
+  <rect x="28" y="236" width="439" height="106" rx="12" class="card"/>
+  <text x="48" y="268" class="heading">2. 请求 A 结束</text>
+  <rect x="48" y="285" width="134" height="34" rx="5" class="node"/>
+  <text x="115" y="307" class="label center">A 的请求引用</text>
+  <path d="M195 294l14 14m0-14-14 14" class="drop"/>
+  <text x="225" y="307" class="label">前缀索引仍指向 B0–B2</text>
+  <path d="M475 289h42" class="flow"/>
+
+  <path d="M247 349v17" class="flow"/>
+  <rect x="28" y="373" width="439" height="143" rx="12" class="card"/>
+  <text x="48" y="405" class="heading">3. 请求 B 匹配到同一前缀</text>
+  <rect x="48" y="423" width="76" height="36" rx="5" class="old"/>
+  <rect x="130" y="423" width="76" height="36" rx="5" class="old"/>
+  <rect x="212" y="423" width="76" height="36" rx="5" class="new"/>
+  <rect x="309" y="423" width="115" height="36" rx="5" class="suffix"/>
+  <g class="mono center">
+    <text x="86" y="446">B0</text>
+    <text x="168" y="446">B1</text>
+    <text x="250" y="446">B2</text>
+  </g>
+  <text x="366.5" y="446" class="label center">未命中后缀</text>
+  <path d="M48 470v5h240v-5" fill="none" stroke="#9cb0c3"/>
+  <text x="168" y="497" class="label center">复用同一组 KV</text>
+  <text x="366.5" y="497" class="label center">计算新 KV</text>
+  <path d="M518 445h-43" class="flow"/>
+
+  <rect x="525" y="70" width="407" height="446" rx="12" class="card"/>
+  <text x="545" y="102" class="heading">前缀索引与 GPU 缓存</text>
+  <rect x="545" y="126" width="367" height="157" rx="8" class="node"/>
+  <text x="565" y="157" class="label">前缀路径（示意 token ID）</text>
+  <use href="#index-node" x="565" y="177" class="old"/>
+  <use href="#index-node" x="691" y="177" class="old"/>
+  <use href="#index-node" x="817" y="177" class="new"/>
+  <g class="mono center">
+    <text x="584" y="201">1</text><text x="622" y="201">2</text>
+    <text x="710" y="201">3</text><text x="748" y="201">4</text>
+    <text x="836" y="201">5</text><text x="874" y="201">6</text>
+  </g>
+  <path d="M648 196h35" class="flow"/>
+  <path d="M774 196h35" class="flow"/>
+
+  <rect x="545" y="331" width="367" height="154" rx="8" class="node"/>
+  <text x="565" y="460" class="label">GPU KV blocks</text>
+  <g class="old">
+    <rect x="565" y="361" width="76" height="66" rx="5"/>
+    <rect x="691" y="361" width="76" height="66" rx="5"/>
+  </g>
+  <rect x="817" y="361" width="76" height="66" rx="5" class="new"/>
+  <path d="M603 223v129" class="flow"/>
+  <path d="M729 223v129" class="flow"/>
+  <path d="M855 223v129" class="flow"/>
+  <g class="mono center">
+    <text x="603" y="386">B0</text>
+    <text x="729" y="386">B1</text>
+    <text x="855" y="386">B2</text>
+    <text x="603" y="412">K · V</text>
+    <text x="729" y="412">K · V</text>
+    <text x="855" y="412">K · V</text>
+  </g>
+
+  <rect x="28" y="534" width="17" height="17" rx="3" class="new"/>
+  <text x="54" y="548" class="label">A 新写入、B 命中的 block</text>
+  <text x="461" y="548" class="label">前缀未被淘汰时可复用</text>
+</svg>

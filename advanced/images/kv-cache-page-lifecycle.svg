@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="583" viewBox="0 0 960 583" role="img" aria-labelledby="title desc">
+  <title id="title">KV Cache 的分页、共享与回收</title>
+  <desc id="desc">请求 A 的逻辑块由 GPU 物理页 P5、P1、P7 支撑，请求 B 则映射到 P5 和 P3。两者共用同一个前缀页 P5。下方三个独立例子展示全页投机 KV 被拒绝后的回收、将缓存迁至 CPU 后释放 GPU 页，以及移除可淘汰缓存的索引后归还物理页。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#526a80"/>
+    </marker>
+    <rect id="slot" width="100" height="45" rx="5"/>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .title { font-size: 28px; font-weight: 700; }
+    .heading { font-size: 20px; font-weight: 700; }
+    .label { font-size: 16px; }
+    .mono { font-family: Menlo, Consolas, monospace; font-size: 16px; }
+    .center { text-anchor: middle; }
+    .card { fill: #fff; stroke: #cad6df; }
+    .node { fill: #f7fafc; stroke: #aebfcd; }
+    .shared { fill: #d8f0e7; stroke: #539684; }
+    .private-a { fill: #dbeafb; stroke: #6890bd; }
+    .private-b { fill: #ece3fa; stroke: #9273b9; }
+    .temporary { fill: #ffead2; stroke: #bc7a34; }
+    .free { fill: #f2f5f8; stroke: #9cb0c3; stroke-dasharray: 4 3; }
+    .flow { fill: none; stroke: #526a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    .drop { fill: none; stroke: #9d6571; stroke-width: 2; stroke-linecap: round; }
+  </style>
+
+  <rect x="1" y="1" width="958" height="581" rx="18" fill="#f7fafc" stroke="#cad6df"/>
+  <text x="28" y="45" class="title">KV Cache 的分页、共享与回收</text>
+  <rect x="28" y="67" width="904" height="270" rx="12" class="card"/>
+  <text x="48" y="98" class="heading">请求视角 · 逻辑顺序</text>
+
+  <text x="48" y="145" class="label">请求 A</text>
+  <use href="#slot" x="117" y="117" class="shared"/>
+  <use href="#slot" x="225" y="117" class="private-a"/>
+  <use href="#slot" x="333" y="117" class="private-a"/>
+  <text x="533" y="145" class="label">请求 B</text>
+  <use href="#slot" x="602" y="117" class="shared"/>
+  <use href="#slot" x="710" y="117" class="private-b"/>
+  <g class="mono center">
+    <text x="167" y="145">P5</text><text x="275" y="145">P1</text><text x="383" y="145">P7</text>
+    <text x="652" y="145">P5</text><text x="760" y="145">P3</text>
+  </g>
+  <path d="M275 169v17h205m280-17v17H480" fill="none" stroke="#526a80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M480 186v37" class="flow"/>
+  <text x="496" y="212" class="label">页表映射</text>
+
+  <text x="48" y="239" class="heading">GPU 视角 · 物理页</text>
+  <use href="#slot" x="48" y="268" class="free"/>
+  <use href="#slot" x="156" y="268" class="private-a"/>
+  <use href="#slot" x="264" y="268" class="free"/>
+  <use href="#slot" x="372" y="268" class="private-b"/>
+  <use href="#slot" x="480" y="268" class="free"/>
+  <use href="#slot" x="588" y="268" class="shared"/>
+  <use href="#slot" x="696" y="268" class="temporary"/>
+  <use href="#slot" x="804" y="268" class="private-a"/>
+  <g class="mono center">
+    <text x="98" y="259">P0</text><text x="206" y="259">P1</text><text x="314" y="259">P2</text><text x="422" y="259">P3</text>
+    <text x="530" y="259">P4</text><text x="638" y="259">P5</text><text x="746" y="259">P6</text><text x="854" y="259">P7</text>
+  </g>
+  <g class="label center">
+    <text x="98" y="297">空闲</text><text x="206" y="297">A 的 KV</text><text x="314" y="297">空闲</text><text x="422" y="297">B 的 KV</text>
+    <text x="530" y="297">空闲</text><text x="638" y="297">共享前缀</text><text x="746" y="297">暂存 KV</text><text x="854" y="297">A 的 KV</text>
+  </g>
+
+  <rect x="28" y="358" width="286" height="168" rx="12" class="card"/>
+  <text x="48" y="390" class="heading">投机回退</text>
+  <text x="48" y="419" class="label">整页候选未通过验证</text>
+  <use href="#slot" x="48" y="442" class="temporary"/>
+  <text x="98" y="471" class="mono center">P6</text>
+  <path d="M155 464h32" class="flow"/>
+  <use href="#slot" x="194" y="442" class="free"/>
+  <text x="244" y="471" class="label center">GPU 空闲页</text>
+
+  <rect x="337" y="358" width="286" height="168" rx="12" class="card"/>
+  <text x="357" y="390" class="heading">分级迁移</text>
+  <text x="357" y="419" class="label">GPU → CPU</text>
+  <use href="#slot" x="357" y="442" class="private-a"/>
+  <text x="407" y="471" class="label center">GPU KV</text>
+  <path d="M464 464h32" class="flow"/>
+  <use href="#slot" x="503" y="442" class="node"/>
+  <text x="553" y="471" class="label center">CPU KV</text>
+  <text x="480" y="512" class="label center">GPU 页归还空闲池</text>
+
+  <rect x="646" y="358" width="286" height="168" rx="12" class="card"/>
+  <text x="666" y="390" class="heading">缓存淘汰</text>
+  <text x="666" y="419" class="label">无活跃引用的缓存</text>
+  <use href="#slot" x="666" y="442" class="node"/>
+  <text x="716" y="471" class="label center">缓存 KV</text>
+  <path d="M773 464h32" class="flow"/>
+  <use href="#slot" x="812" y="442" class="free"/>
+  <text x="862" y="471" class="label center">GPU 空闲页</text>
+  <path d="M733 501l10 10m0-10-10 10" class="drop"/>
+  <text x="752" y="512" class="label">缓存索引移除</text>
+
+  <rect x="28" y="546" width="17" height="17" rx="3" class="shared"/>
+  <text x="54" y="560" class="label">A、B 引用同一页</text>
+  <rect x="218" y="546" width="17" height="17" rx="3" class="free"/>
+  <text x="244" y="560" class="label">可重新分配</text>
+</svg>

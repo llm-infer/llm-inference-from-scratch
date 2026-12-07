@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="679" viewBox="0 0 960 679" role="img" aria-labelledby="title desc">
+  <title id="title">KV Cache 极简版 · Prefill</title>
+  <desc id="desc">I、love、AI 三个 token 组成 3×4 的输入矩阵。单位矩阵投影得到相同的 Q、K、V，其中 K 和 V 写入缓存。Q 和 K 计算分数并加因果掩码，逐行 Softmax 后与 V 相乘得到输出。最后位置的隐藏状态经 LM Head 和 Softmax 后，贪心选中概率为 0.63 的 very。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#526a80"/>
+    </marker>
+    <rect id="row4" width="232" height="33"/>
+    <rect id="masked" width="58" height="33" fill="#e9eef3"/>
+    <g id="grid3">
+      <rect width="174" height="99" rx="3"/>
+      <path d="M58 0v99m58-99v99M0 33h174M0 66h174"/>
+    </g>
+    <g id="grid4">
+      <rect width="232" height="99" rx="3"/>
+      <path d="M58 0v99m58-99v99m58-99v99M0 33h232M0 66h232"/>
+    </g>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .title { font-size: 28px; font-weight: 700; }
+    .heading { font-size: 20px; font-weight: 700; }
+    .label { font-size: 16px; }
+    .mono { font-family: Menlo, Consolas, monospace; font-size: 16px; }
+    .center { text-anchor: middle; }
+    .card { fill: #fff; stroke: #cad6df; }
+    .node { fill: #f7fafc; stroke: #cad6df; }
+    .flow { fill: none; stroke: #526a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    .grid { fill: none; stroke: #9cb0c3; }
+    .token { fill: #dbeafb; stroke: #6890bd; }
+    .query { fill: #d8f0e7; stroke: #539684; }
+    .key { fill: #ffead2; stroke: #bc7a34; }
+    .value { fill: #ece3fa; stroke: #9273b9; }
+    .scores { fill: #f1f6fc; }
+    .weights { fill: #e5f3ee; }
+    .selected { fill: #c7dcf3; }
+    .bar { fill: #a0bdd8; }
+    .best { fill: #539684; }
+  </style>
+
+  <rect x="1" y="1" width="958" height="677" rx="18" fill="#f7fafc" stroke="#cad6df"/>
+  <text x="28" y="45" class="title">KV Cache 极简版 · Prefill</text>
+
+  <rect x="28" y="65" width="904" height="177" rx="12" class="card"/>
+  <text x="48" y="96" class="heading">1. 投影与缓存</text>
+  <text x="227" y="113" class="mono center">X · 3×4</text>
+  <g class="mono" text-anchor="end">
+    <text x="98" y="149">I</text>
+    <text x="98" y="182">love</text>
+    <text x="98" y="215">AI</text>
+  </g>
+  <rect x="111" y="125" width="232" height="99" rx="3" class="scores"/>
+  <use href="#grid4" x="111" y="125" class="grid"/>
+  <g class="mono center">
+    <text x="140" y="148">1</text><text x="198" y="148">0</text><text x="256" y="148">1</text><text x="314" y="148">0</text>
+    <text x="140" y="181">0</text><text x="198" y="181">1</text><text x="256" y="181">1</text><text x="314" y="181">0</text>
+    <text x="140" y="214">1</text><text x="198" y="214">1</text><text x="256" y="214">0</text><text x="314" y="214">1</text>
+  </g>
+  <path d="M355 174h32" class="flow"/>
+  <rect x="400" y="154" width="92" height="40" rx="6" class="node"/>
+  <text x="446" y="180" class="mono center">× I₄</text>
+  <path d="M503 174h31" class="flow"/>
+  <rect x="547" y="154" width="80" height="40" rx="6" class="query"/>
+  <rect x="642" y="154" width="80" height="40" rx="6" class="key"/>
+  <rect x="728" y="154" width="80" height="40" rx="6" class="value"/>
+  <g class="mono center">
+    <text x="587" y="180">Q = X</text>
+    <text x="682" y="180">K = X</text>
+    <text x="768" y="180">V = X</text>
+  </g>
+  <path d="M635 143v-24h181v24" fill="none" stroke="#9cb0c3"/>
+  <text x="725" y="110" class="label center">写入 KV Cache</text>
+  <path d="M480 247v13" class="flow"/>
+
+  <rect x="28" y="266" width="904" height="184" rx="12" class="card"/>
+  <text x="48" y="298" class="heading">2. 因果注意力</text>
+  <g class="mono center">
+    <text x="164" y="321">S = QKᵀ/2 + M</text>
+    <text x="448" y="321">A · 3×3</text>
+    <text x="760" y="321">O · 3×4</text>
+  </g>
+
+  <g transform="translate(77 333)">
+    <rect width="174" height="99" rx="3" class="scores"/>
+    <use href="#masked" x="58"/><use href="#masked" x="116"/><use href="#masked" x="116" y="33"/>
+    <use href="#grid3" class="grid"/>
+    <g class="mono center">
+      <text x="29" y="22">1</text><text x="87" y="22">−∞</text><text x="145" y="22">−∞</text>
+      <text x="29" y="55">0.5</text><text x="87" y="55">1</text><text x="145" y="55">−∞</text>
+      <text x="29" y="88">0.5</text><text x="87" y="88">0.5</text><text x="145" y="88">1.5</text>
+    </g>
+  </g>
+  <path d="M260 382h88" class="flow"/>
+  <text x="304" y="361" class="label center">逐行</text>
+  <text x="304" y="409" class="label center">Softmax</text>
+  <g transform="translate(361 333)">
+    <rect width="174" height="99" rx="3" class="weights"/>
+    <use href="#masked" x="58"/><use href="#masked" x="116"/><use href="#masked" x="116" y="33"/>
+    <use href="#grid3" class="grid"/>
+    <g class="mono center">
+      <text x="29" y="22">1</text><text x="87" y="22">0</text><text x="145" y="22">0</text>
+      <text x="29" y="55">0.378</text><text x="87" y="55">0.622</text><text x="145" y="55">0</text>
+      <text x="29" y="88">0.212</text><text x="87" y="88">0.212</text><text x="145" y="88">0.576</text>
+    </g>
+  </g>
+  <path d="M546 382h84" class="flow"/>
+  <text x="588" y="366" class="mono center">× V</text>
+  <g transform="translate(644 333)">
+    <rect width="232" height="99" rx="3" class="scores"/>
+    <use href="#row4" y="66" class="selected"/>
+    <use href="#grid4" class="grid"/>
+    <g class="mono center">
+      <text x="29" y="22">1</text><text x="87" y="22">0</text><text x="145" y="22">1</text><text x="203" y="22">0</text>
+      <text x="29" y="55">0.378</text><text x="87" y="55">0.622</text><text x="145" y="55">1</text><text x="203" y="55">0</text>
+      <text x="29" y="88">0.788</text><text x="87" y="88">0.788</text><text x="145" y="88">0.424</text><text x="203" y="88">0.576</text>
+    </g>
+  </g>
+  <path d="M882 416h30v50H480v8" class="flow"/>
+
+  <rect x="28" y="481" width="904" height="142" rx="12" class="card"/>
+  <text x="48" y="512" class="heading">3. 首个生成 token</text>
+  <rect x="48" y="546" width="51" height="36" rx="5" class="token"/>
+  <text x="73.5" y="569" class="mono center">h₃</text>
+  <path d="M107 564h24" class="flow"/>
+  <rect x="142" y="546" width="103" height="36" rx="5" class="node"/>
+  <text x="193.5" y="569" class="label center">LM Head</text>
+  <path d="M253 564h23" class="flow"/>
+  <text x="321" y="570" class="mono center">z · 10</text>
+  <path d="M359 564h68" class="flow"/>
+  <text x="393" y="546" class="label center">Softmax</text>
+  <g class="mono" text-anchor="end">
+    <text x="501" y="535">are</text>
+    <text x="501" y="558">great</text>
+    <text x="501" y="581">models</text>
+    <text x="501" y="604">very</text>
+  </g>
+  <rect x="512" y="524" width="8" height="12" rx="2" class="bar"/>
+  <rect x="512" y="547" width="13" height="12" rx="2" class="bar"/>
+  <rect x="512" y="570" width="19" height="12" rx="2" class="bar"/>
+  <rect x="512" y="593" width="101" height="12" rx="2" class="best"/>
+  <g class="mono">
+    <text x="627" y="535">0.05</text><text x="627" y="558">0.08</text>
+    <text x="627" y="581">0.12</text><text x="627" y="604">0.63</text>
+  </g>
+  <path d="M676 598h60v-34h33" class="flow"/>
+  <text x="714" y="545" class="label center">贪心</text>
+  <rect x="782" y="546" width="103" height="36" rx="5" class="query"/>
+  <text x="833.5" y="569" class="mono center">very</text>
+
+  <rect x="28" y="641" width="17" height="17" rx="3" fill="#e9eef3" stroke="#9cb0c3"/>
+  <text x="54" y="655" class="label">未来位置</text>
+  <rect x="162" y="641" width="17" height="17" rx="3" class="selected" stroke="#9cb0c3"/>
+  <text x="188" y="655" class="label">最后一个位置</text>
+</svg>

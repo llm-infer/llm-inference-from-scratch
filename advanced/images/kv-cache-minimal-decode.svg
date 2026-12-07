@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="683" viewBox="0 0 960 683" role="img" aria-labelledby="title desc">
+  <title id="title">KV Cache 极简版 · Decode</title>
+  <desc id="desc">把 very 嵌入为位置 4 的向量。单位矩阵投影使 q₄、k₄、v₄ 等于该向量。在 K 和 V 的三行历史缓存后追加第四行。用 q₄ 与全部 K 计算分数，经过 Softmax 对全部 V 加权。输出经过后续处理和 LM Head，采样得到示意 token much，供下一轮使用。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#526a80"/>
+    </marker>
+    <g id="row">
+      <rect width="224" height="33" rx="3"/>
+      <path d="M56 0v33m56-33v33m56-33v33" fill="none"/>
+    </g>
+    <g id="cache">
+      <rect width="224" height="120" rx="3"/>
+      <path d="M56 0v120m56-120v120m56-120v120M0 30h224M0 60h224M0 90h224" fill="none"/>
+      <g class="mono center">
+        <text x="28" y="21">1</text><text x="84" y="21">0</text>
+        <text x="140" y="21">1</text><text x="196" y="21">0</text>
+        <text x="28" y="51">0</text><text x="84" y="51">1</text>
+        <text x="140" y="51">1</text><text x="196" y="51">0</text>
+        <text x="28" y="81">1</text><text x="84" y="81">1</text>
+        <text x="140" y="81">0</text><text x="196" y="81">1</text>
+        <text x="28" y="111">0.82</text><text x="84" y="111">0.726</text>
+        <text x="140" y="111">0.548</text><text x="196" y="111">0</text>
+      </g>
+    </g>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; stroke: none; }
+    .title { font-size: 28px; font-weight: 700; }
+    .heading { font-size: 20px; font-weight: 700; }
+    .label { font-size: 16px; }
+    .mono { font-family: Menlo, Consolas, monospace; font-size: 16px; }
+    .center { text-anchor: middle; }
+    .card { fill: #fff; stroke: #cad6df; }
+    .node { fill: #f7fafc; stroke: #cad6df; }
+    .flow { fill: none; stroke: #526a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    .token { fill: #dbeafb; stroke: #6890bd; }
+    .query { fill: #d8f0e7; stroke: #539684; }
+    .key { fill: #ffead2; stroke: #bc7a34; }
+    .value { fill: #ece3fa; stroke: #9273b9; }
+    .new-key { fill: #ffca8f; stroke: #a66021; }
+    .new-value { fill: #d8c2f1; stroke: #78549f; }
+    .cache-grid { fill: none; stroke: #9cb0c3; }
+  </style>
+
+  <rect x="1" y="1" width="958" height="681" rx="18" fill="#f7fafc" stroke="#cad6df"/>
+  <text x="28" y="45" class="title">KV Cache 极简版 · Decode</text>
+
+  <rect x="28" y="65" width="904" height="109" rx="12" class="card"/>
+  <text x="48" y="96" class="heading">1. 输入与投影</text>
+  <rect x="48" y="120" width="80" height="33" rx="5" class="query"/>
+  <text x="88" y="142" class="mono center">very</text>
+  <path d="M138 136h23" class="flow"/>
+  <rect x="173" y="120" width="122" height="33" rx="5" class="node"/>
+  <text x="234" y="142" class="label center">Embedding</text>
+  <path d="M305 136h23" class="flow"/>
+  <text x="452" y="111" class="mono center">x₄ · 1×4</text>
+  <use href="#row" x="340" y="120" class="token"/>
+  <g class="mono center">
+    <text x="368" y="142">0.82</text><text x="424" y="142">0.726</text>
+    <text x="480" y="142">0.548</text><text x="536" y="142">0</text>
+  </g>
+  <path d="M574 136h23" class="flow"/>
+  <rect x="609" y="120" width="71" height="33" rx="5" class="node"/>
+  <text x="644.5" y="142" class="mono center">× I₄</text>
+  <path d="M690 136h23" class="flow"/>
+  <rect x="725" y="120" width="51" height="33" rx="5" class="query"/>
+  <rect x="784" y="120" width="51" height="33" rx="5" class="new-key"/>
+  <rect x="843" y="120" width="51" height="33" rx="5" class="new-value"/>
+  <g class="mono center">
+    <text x="750.5" y="142">q₄</text><text x="809.5" y="142">k₄</text><text x="868.5" y="142">v₄</text>
+  </g>
+  <path d="M480 179v13" class="flow"/>
+
+  <rect x="28" y="198" width="904" height="201" rx="12" class="card"/>
+  <text x="48" y="229" class="heading">2. 追加到 KV Cache</text>
+  <g class="mono center">
+    <text x="318" y="250">K · 4×4</text>
+    <text x="632" y="250">V · 4×4</text>
+  </g>
+  <g class="mono" text-anchor="end">
+    <text x="188" y="284">1</text><text x="188" y="314">2</text>
+    <text x="188" y="344">3</text><text x="188" y="374">4</text>
+  </g>
+  <path d="M155 266h-8v82h8" fill="none" stroke="#9cb0c3"/>
+  <text x="134" y="312" class="label" text-anchor="end">历史</text>
+  <text x="134" y="374" class="label" text-anchor="end">追加</text>
+  <path d="M145 368h25" class="flow"/>
+
+  <rect x="206" y="263" width="224" height="120" rx="3" class="key"/>
+  <rect x="206" y="353" width="224" height="30" rx="3" class="new-key"/>
+  <use href="#cache" x="206" y="263" class="cache-grid"/>
+  <rect x="520" y="263" width="224" height="120" rx="3" class="value"/>
+  <rect x="520" y="353" width="224" height="30" rx="3" class="new-value"/>
+  <use href="#cache" x="520" y="263" class="cache-grid"/>
+  <text x="475" y="329" class="mono center">=</text>
+
+  <path d="M480 404v13" class="flow"/>
+  <rect x="28" y="423" width="904" height="107" rx="12" class="card"/>
+  <text x="48" y="454" class="heading">3. 注意力</text>
+  <g class="mono center">
+    <text x="168" y="479">s₄ = q₄Kᵀ/2</text><text x="480" y="479">a₄ · 1×4</text><text x="784" y="479">o₄ · 1×4</text>
+  </g>
+  <use href="#row" x="56" y="486" class="node"/>
+  <use href="#row" x="368" y="486" class="query"/>
+  <use href="#row" x="672" y="486" class="token"/>
+  <g class="mono center">
+    <text x="84" y="508">0.684</text><text x="140" y="508">0.637</text>
+    <text x="196" y="508">0.773</text><text x="252" y="508">0.750</text>
+    <text x="396" y="508">0.243</text><text x="452" y="508">0.232</text>
+    <text x="508" y="508">0.266</text><text x="564" y="508">0.260</text>
+    <text x="700" y="508">0.721</text><text x="756" y="508">0.686</text>
+    <text x="812" y="508">0.617</text><text x="868" y="508">0.266</text>
+  </g>
+  <path d="M288 502h68" class="flow"/>
+  <text x="322" y="485" class="label center">Softmax</text>
+  <path d="M600 502h60" class="flow"/>
+  <text x="630" y="485" class="mono center">× V</text>
+
+  <path d="M480 535v13" class="flow"/>
+  <rect x="28" y="554" width="904" height="75" rx="12" class="card"/>
+  <text x="48" y="598" class="heading">4. 下一个 token</text>
+  <rect x="220" y="577" width="46" height="33" rx="5" class="token"/>
+  <text x="243" y="599" class="mono center">o₄</text>
+  <path d="M273 593h24" class="flow"/>
+  <text x="345" y="599" class="label center">后续处理</text>
+  <path d="M391 593h24" class="flow"/>
+  <rect x="427" y="577" width="46" height="33" rx="5" class="token"/>
+  <text x="450" y="599" class="mono center">h₄</text>
+  <path d="M480 593h24" class="flow"/>
+  <text x="586" y="599" class="label center">LM Head + 采样</text>
+  <path d="M664 593h24" class="flow"/>
+  <rect x="700" y="577" width="80" height="33" rx="5" class="query"/>
+  <text x="740" y="599" class="mono center">much</text>
+  <path d="M788 593h24" class="flow"/>
+  <text x="868" y="599" class="label center">下一轮</text>
+
+  <rect x="28" y="647" width="17" height="17" rx="3" class="new-key"/>
+  <rect x="51" y="647" width="17" height="17" rx="3" class="new-value"/>
+  <text x="78" y="661" class="label">本轮追加</text>
+  <text x="187" y="661" class="label">注意力数值保留三位小数</text>
+  <text x="415" y="661" class="label">much 为示意采样结果</text>
+</svg>

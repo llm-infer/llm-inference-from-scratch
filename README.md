@@ -11,7 +11,10 @@
 
 ## 进阶
 
-- [深入理解 Transformer](./advanced/01-transformer_in_depth.ipynb) · 动手探索注意力、token 生成、KV Cache、Prefill、Decode 和批处理。
+- [深入理解 Transformer](./advanced/01-transformer_in_depth.ipynb) · 从 Transformer 架构和多头注意力出发，动手拆解 token 生成、KV Cache、Prefill、Decode 和批处理。
+- [大模型推理入门](./advanced/02-llm-inference.md) · 对比训练和推理，估算 Prefill 与 Decode 的计算量和数据搬运量，分析各自的性能瓶颈。
+- [GPU 入门](./advanced/03-gpu.md) · 了解 GPU 架构、线程执行模型，以及计算时如何从显存和缓存中读取数据。
+- [KV Cache入门](./advanced/04-kv-cache.md) · 用 Prefill 和 Decode 算例理解缓存的构建与追加，再了解显存占用、分页和前缀复用。
 
 ## 推理原理与优化
 

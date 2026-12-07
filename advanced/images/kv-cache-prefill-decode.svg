@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="650" viewBox="0 0 960 650" role="img" aria-labelledby="title desc">
+  <title id="title">一次推理请求中的 KV Cache</title>
+  <desc id="desc">Prefill 处理前三个 token，按层保存 K 和 V，并采样位置四的 token。Decode 嵌入位置四的 token，在每层计算 q₄、k₄ 和 v₄，把 k₄ 和 v₄ 追加到该层缓存，再用 q₄ 对四个位置计算注意力。最后一层的隐藏状态经 LM Head 和采样得到位置五的 token，供下一轮使用。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#526a80"/>
+    </marker>
+    <rect id="slot" width="42" height="29" rx="4"/>
+    <g id="history">
+      <g class="key">
+        <use href="#slot"/><use href="#slot" x="46"/><use href="#slot" x="92"/>
+      </g>
+      <g class="value">
+        <use href="#slot" y="38"/><use href="#slot" x="46" y="38"/><use href="#slot" x="92" y="38"/>
+      </g>
+      <g class="mono center">
+        <text x="21" y="20">k₁</text><text x="67" y="20">k₂</text><text x="113" y="20">k₃</text>
+        <text x="21" y="58">v₁</text><text x="67" y="58">v₂</text><text x="113" y="58">v₃</text>
+      </g>
+    </g>
+    <g id="append">
+      <use href="#slot" class="new-key"/>
+      <use href="#slot" y="38" class="new-value"/>
+      <g class="mono center">
+        <text x="21" y="20">k₄</text><text x="21" y="58">v₄</text>
+      </g>
+    </g>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .title { font-size: 28px; font-weight: 700; }
+    .heading { font-size: 20px; font-weight: 700; }
+    .label { font-size: 17px; }
+    .mono { font-family: Menlo, Consolas, monospace; font-size: 17px; }
+    .center { text-anchor: middle; }
+    .card { fill: #fff; stroke: #cad6df; }
+    .node { fill: #f7fafc; stroke: #cad6df; }
+    .flow { fill: none; stroke: #526a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    .token { fill: #dbeafb; stroke: #6890bd; }
+    .query { fill: #d8f0e7; stroke: #539684; }
+    .key { fill: #ffead2; stroke: #bc7a34; }
+    .value { fill: #ece3fa; stroke: #9273b9; }
+    .new-key { fill: #ffca8f; stroke: #a66021; stroke-width: 1.5; }
+    .new-value { fill: #d8c2f1; stroke: #78549f; stroke-width: 1.5; }
+  </style>
+
+  <rect x="1" y="1" width="958" height="648" rx="18" fill="#f7fafc" stroke="#cad6df"/>
+  <text x="28" y="45" class="title">一次推理请求中的 KV Cache</text>
+
+  <rect x="28" y="66" width="904" height="145" rx="12" class="card"/>
+  <text x="48" y="97" class="heading">1. Prefill</text>
+  <text x="115" y="130" class="label center">Prompt</text>
+  <g class="token">
+    <use href="#slot" x="48" y="140"/><use href="#slot" x="94" y="140"/><use href="#slot" x="140" y="140"/>
+  </g>
+  <g class="mono center">
+    <text x="69" y="160">x₁</text><text x="115" y="160">x₂</text><text x="161" y="160">x₃</text>
+  </g>
+  <path d="M190 154h32" class="flow"/>
+  <rect x="233" y="135" width="158" height="39" rx="6" class="node"/>
+  <text x="312" y="160" class="label center">Transformer × L</text>
+  <path d="M399 149h41" class="flow"/>
+  <text x="523" y="114" class="label center">各层缓存 · 3 个位置</text>
+  <use href="#history" x="456" y="124"/>
+  <path d="M399 162h17v37h203v-45h27" class="flow"/>
+  <rect x="662" y="135" width="146" height="39" rx="6" class="node"/>
+  <text x="735" y="160" class="label center">LM Head + 采样</text>
+  <path d="M815 154h25" class="flow"/>
+  <use href="#slot" x="852" y="140" class="token"/>
+  <text x="873" y="160" class="mono center">x₄</text>
+
+  <rect x="28" y="243" width="904" height="273" rx="12" class="card"/>
+  <path d="M873 176v54H70v59" class="flow"/>
+  <text x="99" y="277" class="heading">2. Decode</text>
+  <use href="#slot" x="49" y="299" class="token"/>
+  <text x="70" y="319" class="mono center">x₄</text>
+  <path d="M98 313h25" class="flow"/>
+  <rect x="134" y="294" width="122" height="39" rx="6" class="node"/>
+  <text x="195" y="319" class="label center">Embedding</text>
+  <path d="M263 313h25" class="flow"/>
+  <use href="#slot" x="299" y="299" class="token"/>
+  <text x="320" y="319" class="mono center">h₄</text>
+  <path d="M349 313h24" class="flow"/>
+  <rect x="384" y="294" width="88" height="39" rx="6" class="node"/>
+  <text x="428" y="319" class="label center">投影</text>
+  <path d="M480 313h24" class="flow"/>
+  <use href="#slot" x="515" y="299" class="query"/>
+  <use href="#slot" x="561" y="299" class="new-key"/>
+  <use href="#slot" x="607" y="299" class="new-value"/>
+  <g class="mono center">
+    <text x="536" y="319">q₄</text><text x="582" y="319">k₄</text><text x="628" y="319">v₄</text>
+  </g>
+
+  <path d="M48 350h864" stroke="#dce5ed"/>
+  <text x="912" y="277" text-anchor="end" class="label">逐层计算 × L</text>
+  <text x="133" y="380" class="label center">历史缓存</text>
+  <text x="297" y="380" class="label center">追加</text>
+  <text x="501" y="380" class="label center">更新后 · 4 个位置</text>
+  <use href="#history" x="66" y="399"/>
+  <text x="238" y="438" class="mono center">+</text>
+  <use href="#append" x="276" y="399"/>
+  <path d="M331 432h60" class="flow"/>
+  <use href="#history" x="411" y="399"/>
+  <use href="#append" x="549" y="399"/>
+  <path d="M598 414h44" class="flow"/>
+  <path d="M598 452h44" class="flow"/>
+
+  <rect x="655" y="391" width="175" height="83" rx="8" class="node"/>
+  <text x="742.5" y="421" class="mono center">q₄ × Kᵀ</text>
+  <text x="742.5" y="450" class="mono center" style="font-size:15px">softmax(·/√d<tspan baseline-shift="sub" font-size="11">h</tspan>) V</text>
+  <path d="M838 432h23" class="flow"/>
+  <use href="#slot" x="872" y="417" class="token"/>
+  <text x="893" y="437" class="mono center">o₄</text>
+  <text x="659" y="500" class="label">残差、FFN → 下一层</text>
+
+  <path d="M480 521v13" class="flow"/>
+  <rect x="28" y="540" width="904" height="61" rx="12" class="card"/>
+  <text x="48" y="577" class="heading">3. 最后一层</text>
+  <text x="225" y="577" class="label center">隐藏状态</text>
+  <path d="M272 570h36" class="flow"/>
+  <text x="365" y="577" class="label center">LM Head</text>
+  <path d="M414 570h36" class="flow"/>
+  <text x="497" y="577" class="label center">logits</text>
+  <path d="M534 570h36" class="flow"/>
+  <text x="609" y="577" class="label center">采样</text>
+  <path d="M642 570h36" class="flow"/>
+  <use href="#slot" x="690" y="556" class="token"/>
+  <text x="711" y="576" class="mono center">x₅</text>
+  <path d="M740 570h36" class="flow"/>
+  <text x="846" y="577" class="label center">下一轮 Decode</text>
+
+  <rect x="28" y="617" width="16" height="16" rx="3" class="token"/>
+  <text x="52" y="632" class="label">xᵢ：token ID</text>
+  <rect x="197" y="617" width="16" height="16" rx="3" class="new-key"/>
+  <rect x="219" y="617" width="16" height="16" rx="3" class="new-value"/>
+  <text x="243" y="632" class="label">本轮追加的 K、V</text>
+</svg>

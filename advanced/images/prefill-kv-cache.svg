@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="662" viewBox="0 0 960 662" role="img" aria-labelledby="title desc">
+  <title id="title">Prefill 如何构建初始 KV Cache</title>
+  <desc id="desc">输入文本分成四个示意 token。Embedding 为每个 token 生成一个向量。每层 Transformer 从该层的隐藏状态计算 Q、K、V，并用因果掩码执行注意力。各层分别缓存四个位置的 K 和 V，供后续 Decode 使用。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#526a80"/>
+    </marker>
+    <g id="vector">
+      <rect width="60" height="18" rx="2"/>
+      <path d="M15 0v18m15-18v18m15-18v18" fill="none"/>
+    </g>
+    <g id="matrix">
+      <use href="#vector"/>
+      <use href="#vector" y="18"/>
+      <use href="#vector" y="36"/>
+      <use href="#vector" y="54"/>
+    </g>
+    <rect id="mask-cell" width="23" height="23" rx="3"/>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203448; }
+    .title { font-size: 30px; font-weight: 700; }
+    .heading { font-size: 20px; font-weight: 700; }
+    .label { font-size: 17px; }
+    .detail { font-size: 16px; fill: #465e72; }
+    .mono { font-family: Menlo, Consolas, monospace; font-size: 16px; }
+    .center { text-anchor: middle; }
+    .card { fill: #fff; stroke: #cad6df; }
+    .flow { fill: none; stroke: #526a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    .hidden { fill: #dbeafb; stroke: #6890bd; }
+    .query { fill: #d8f0e7; stroke: #539684; }
+    .key { fill: #ffead2; stroke: #bc7a34; }
+    .value { fill: #ece3fa; stroke: #9273b9; }
+    .masked { fill: #f2f5f8; stroke: #d2dce5; }
+    .visible { fill: #b7d3ed; stroke: #6890bd; }
+  </style>
+
+  <rect x="1" y="1" width="958" height="660" rx="18" fill="#f7fafc" stroke="#cad6df"/>
+  <text x="28" y="46" class="title">Prefill 如何构建初始 KV Cache</text>
+  <text x="28" y="76" class="label">对整个输入序列做一次前向计算，为后续 Decode 保存各层的 K 和 V。</text>
+
+  <rect x="28" y="100" width="432" height="143" rx="12" class="card"/>
+  <text x="48" y="133" class="heading">1. Tokenizer</text>
+  <text x="48" y="162" class="label">「今天天气很好」→ 4 个 token ID（示意）</text>
+  <g class="hidden">
+    <rect x="48" y="182" width="72" height="35" rx="5"/>
+    <rect x="132" y="182" width="72" height="35" rx="5"/>
+    <rect x="216" y="182" width="72" height="35" rx="5"/>
+    <rect x="300" y="182" width="72" height="35" rx="5"/>
+  </g>
+  <g class="mono center">
+    <text x="84" y="205">1012</text>
+    <text x="168" y="205">6574</text>
+    <text x="252" y="205">1038</text>
+    <text x="336" y="205">5768</text>
+  </g>
+
+  <path d="M467 171h24" class="flow"/>
+
+  <rect x="500" y="100" width="432" height="143" rx="12" class="card"/>
+  <text x="520" y="133" class="heading">2. Embedding</text>
+  <text x="520" y="162" class="label">每个 token ID → 一个向量</text>
+  <g class="hidden">
+    <use href="#vector" x="520" y="181"/>
+    <use href="#vector" x="604" y="181"/>
+    <use href="#vector" x="688" y="181"/>
+    <use href="#vector" x="772" y="181"/>
+  </g>
+  <g class="detail center">
+    <text x="550" y="222">位置 1</text>
+    <text x="634" y="222">位置 2</text>
+    <text x="718" y="222">位置 3</text>
+    <text x="802" y="222">位置 4</text>
+  </g>
+
+  <path d="M716 249v15H315v15" class="flow"/>
+
+  <rect x="28" y="286" width="574" height="316" rx="12" class="card"/>
+  <text x="48" y="321" class="heading">3. Transformer 层 × L</text>
+  <text x="48" y="349" class="label">每层用当前隐藏状态计算 Q、K、V，再执行因果注意力。</text>
+
+  <text x="115" y="398" class="detail center">隐藏状态</text>
+  <g class="mono">
+    <text x="50" y="433">h₁</text>
+    <text x="50" y="456">h₂</text>
+    <text x="50" y="479">h₃</text>
+    <text x="50" y="502">h₄</text>
+  </g>
+  <use href="#matrix" class="hidden" transform="translate(85 416) scale(1 1.28)"/>
+
+  <path d="M154 462h26" class="flow"/>
+
+  <g class="mono center">
+    <text x="222" y="398">Q</text>
+    <text x="292" y="398">K</text>
+    <text x="362" y="398">V</text>
+  </g>
+  <use href="#matrix" class="query" transform="translate(192 416) scale(1 1.28)"/>
+  <use href="#matrix" class="key" transform="translate(262 416) scale(1 1.28)"/>
+  <use href="#matrix" class="value" transform="translate(332 416) scale(1 1.28)"/>
+
+  <path d="M402 462h30" class="flow"/>
+
+  <text x="509" y="379" class="detail center">因果掩码</text>
+  <g class="mono center">
+    <text x="469" y="407">1</text><text x="495" y="407">2</text>
+    <text x="521" y="407">3</text><text x="547" y="407">4</text>
+    <text x="445" y="434">1</text><text x="445" y="460">2</text>
+    <text x="445" y="486">3</text><text x="445" y="512">4</text>
+  </g>
+  <g class="visible">
+    <use href="#mask-cell" x="457" y="416"/>
+    <use href="#mask-cell" x="457" y="442"/><use href="#mask-cell" x="483" y="442"/>
+    <use href="#mask-cell" x="457" y="468"/><use href="#mask-cell" x="483" y="468"/><use href="#mask-cell" x="509" y="468"/>
+    <use href="#mask-cell" x="457" y="494"/><use href="#mask-cell" x="483" y="494"/><use href="#mask-cell" x="509" y="494"/><use href="#mask-cell" x="535" y="494"/>
+  </g>
+  <g class="masked">
+    <use href="#mask-cell" x="483" y="416"/><use href="#mask-cell" x="509" y="416"/><use href="#mask-cell" x="535" y="416"/>
+    <use href="#mask-cell" x="509" y="442"/><use href="#mask-cell" x="535" y="442"/>
+    <use href="#mask-cell" x="535" y="468"/>
+  </g>
+  <text x="509" y="544" class="detail center">行是 Q，列是 K</text>
+  <text x="48" y="577" class="detail">Q 用于本次注意力计算，随后丢弃。</text>
+
+  <path d="M610 462h34" class="flow"/>
+
+  <rect x="652" y="286" width="280" height="316" rx="12" class="card"/>
+  <text x="672" y="321" class="heading">4. 写入初始 KV Cache</text>
+  <text x="672" y="349" class="label">按层保存全部输入位置的 K、V</text>
+  <g class="mono center">
+    <text x="778" y="392">K</text>
+    <text x="868" y="392">V</text>
+  </g>
+  <g class="detail">
+    <text x="672" y="428">第 1 层</text>
+    <text x="672" y="484">第 2 层</text>
+    <text x="672" y="556">第 L 层</text>
+  </g>
+  <g class="key">
+    <use href="#matrix" transform="translate(748 402) scale(1 .52)"/>
+    <use href="#matrix" transform="translate(748 458) scale(1 .52)"/>
+    <use href="#matrix" transform="translate(748 530) scale(1 .52)"/>
+  </g>
+  <g class="value">
+    <use href="#matrix" transform="translate(838 402) scale(1 .52)"/>
+    <use href="#matrix" transform="translate(838 458) scale(1 .52)"/>
+    <use href="#matrix" transform="translate(838 530) scale(1 .52)"/>
+  </g>
+  <text x="823" y="519" class="detail center">⋮</text>
+
+  <rect x="28" y="624" width="16" height="16" rx="3" class="visible"/>
+  <text x="53" y="638" class="detail">可见位置</text>
+  <rect x="146" y="624" width="16" height="16" rx="3" class="masked"/>
+  <text x="171" y="638" class="detail">被遮蔽的未来位置</text>
+  <text x="402" y="638" class="detail">示例序列长度 N = 4，缓存矩阵每行对应一个输入位置。</text>
+</svg>
