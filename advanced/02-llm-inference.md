@@ -5,41 +5,40 @@
 - 推理：自回归。需要前i-1个token，生成第i个token
 - 训练：并行化。将语料库转为“输入-目标”的数据集，可并行训练
 
-![alt text](images/train-vs-inference
-.png)
+![训练并行处理 token 与推理自回归生成的对比](./images/train-vs-inference.png)
 
 ## Prefill
 prefill对当前调度到的prompt（可以是单个完整请求、chunked或多个请求打包成的batch）进行一次完整的前向。模型并行处理所有token，构建kv cache，并得到每个请求第一个token的logits。
 
 以LLaMA-7B的prefill为例
-- 处理2个请求，总token数N=3000
-- 模型层数L=32，隐藏层维度d=4096，FFN中间维度约 
-$\frac{8}{3}$ d = 10923，注意力头数 heads=32
+- 处理2个请求，总 token 数 $N = 3000$
+- 模型层数 $L = 32$，隐藏层维度 $d = 4096$，FFN 中间维度按 $\frac{8}{3}d \approx 10923$ 估算，注意力头数为 32
 
 ### 计算量估算
 一次前向的主要计算包括
-- QKV+输出投影：4个投影层，共 4 * 2$$Nd^2 = $8Nd^2$
-  - 输入 [N, d]  ×  权重 [d, d]  →  输出 [N, d]
-  - 输出有 Nd 个数
-  - 每个数由 d 次乘法、d-1 次加法得到，估算时记作 2d 次运算。
-  - 所以一次投影约为 Nd * 2d = $2Nd^2$ FLOPs
-- FFN：2个升维+1个降维，共 $2*3*\frac{8}{3}d*Nd = 16Nd^2$
-- Attention：$QK^T$和score*V 共 $2*2*N^2d=4N^2d$
+- QKV 和输出投影：4 个投影层，共 $4 \times 2Nd^2 = 8Nd^2$ FLOPs
+  - 输入形状为 $N \times d$，权重形状为 $d \times d$，输出形状为 $N \times d$
+  - 输出有 $Nd$ 个数
+  - 每个数由 $d$ 次乘法和 $d - 1$ 次加法得到，估算时记作 $2d$ 次运算。
+  - 所以一次投影约为 $Nd \times 2d = 2Nd^2$ FLOPs
+- FFN：2 个升维投影和 1 个降维投影，共 $3 \times 2 \times N \times d \times \frac{8}{3}d = 16Nd^2$ FLOPs
+- Attention：计算 $QK^{\top}$，再用注意力权重乘 $V$，共 $2 \times 2N^2d = 4N^2d$ FLOPs
 
-单层总共 $24Nd^2$ + $4N^2d$，代入N=3000，d=4096
-- 线性投影+FFN主导：$24*3000*4096^2=1.21*10^{12}$ FLOPs/层
-- attention：$4*3000^2*4096=1.47*10^{11}$ FLOPs/层
+单层总共 $24Nd^2 + 4N^2d$ FLOPs，代入 $N = 3000$ 和 $d = 4096$
+- 线性投影和 FFN：$24 \times 3000 \times 4096^2 \approx 1.21 \times 10^{12}$ FLOPs/层
+- Attention：$4 \times 3000^2 \times 4096 \approx 1.47 \times 10^{11}$ FLOPs/层
 
 prefill计算量与N有关。在中等长度（几千 token）时，计算量基本随近似线性增长；当 Prompt 变得很长时，Attention 的二次项会让计算量加速上涨。此时计算量由attention主导。
 
 ### 数据搬运量估算
 LLaMA-7B FP16权重约占14GB。prefill阶段显存搬运的数据主要是
 - 将权重读取到计算核心：14GB
-- KV Cache写入：每个token的KV cache大小是 2（K+V） * 32层 * 4096 * 2 byte(FP16) = 0.5MB，处理3000个token，需要写入1.5GB
+- KV Cache 写入：每个 token 保存 K 和 V，共 $2 \times 32 \times 4096 \times 2 = 524{,}288$ 字节，按每个 FP16 元素占 2 字节计算。每个 token 约 0.5 MB，处理 3000 个 token 约需写入 1.5 GB
 - 激活值：较少，可忽略
 
 ### prefill为什么是算力瓶颈
 prefill阶段总显存流量约16GB，总算力43.4TFLOPs。用H100 SXM判断
+
 | 工作 | 总量 | H100 峰值 | 理论耗时 |
 |---|---:|---:|---:|
 | 做计算 | 43.4 TFLOPs | 989 TFLOP/s | **43.9 ms** |
@@ -54,14 +53,15 @@ prefill阶段总显存流量约16GB，总算力43.4TFLOPs。用H100 SXM判断
 ## Decode
 ### 计算量预估
 基于prefill已生成的kv cache，逐个生成后续token。
+
 | 每层计算 | Prefill（$N$ 个 token） | Decode（1 个新 token） | 为什么 |
 |---|---:|---:|---|
 | QKV、输出投影、FFN | $24Nd^2$ | $24d^2$ | 只对新 token 做投影和 FFN |
 | Attention | $4N^2d$ | $4Sd$ | 只有 1 个新 Query，但它要和 $S$ 个位置做注意力 |
 
 假如prompt长度3000，生成第一个输出，每一层所需计算量
-- 线性投影+FFN：$24*4096^2=4*10^8FLOPs$
-- Attention：$4*3000*4096=4.9*10^7FLOPs$
+- 线性投影和 FFN：$24 \times 4096^2 \approx 4.0 \times 10^8$ FLOPs
+- Attention：$4 \times 3000 \times 4096 \approx 4.9 \times 10^7$ FLOPs
 
 32层总计算量约14.4GFLOPs。
 
@@ -73,6 +73,7 @@ prefill阶段总显存流量约16GB，总算力43.4TFLOPs。用H100 SXM判断
 - 激活值：忽略不计
 
 ### 分析
+
 | 工作 | 每步总量 | H100 峰值 | 理论耗时下限 |
 |---|---:|---:|---:|
 | 做计算 | 14.4 GFLOPs | 989 TFLOP/s | **0.0146 ms** |

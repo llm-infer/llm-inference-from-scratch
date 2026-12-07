@@ -9,3 +9,6 @@
 ## commit前执行
 
 - 更新README：当markdown新增、文件名、标题更新、文件删除时，同步到README导航里
+
+## push
+尝试使用代理push：https_proxy=http://127.0.0.1:1087 git push
